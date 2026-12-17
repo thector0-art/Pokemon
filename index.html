@@ -657,6 +657,7 @@
       <div class="menu-buttons">
         <button class="btn btn-blue btn-icon" onclick="openTeamModal()">🐾 내 팀</button>
         <button class="btn btn-gold btn-icon" onclick="openDexModal()">📖 도감</button>
+        <button id="musicBtn" class="btn btn-purple btn-icon" onclick="toggleMusic()">🎵 켬</button>
         <button id="muteBtn" class="btn btn-purple btn-icon" onclick="toggleMute()">🔊</button>
         <button class="btn btn-gray btn-icon" onclick="askResetConfirm(1)">🔄 처음</button>
       </div>
@@ -1543,6 +1544,228 @@ const sfx = {
   }
 };
 
+/* ---------- 배경음악: 직접 작곡한 오리지널 곡 11개 (8분음표 단위, "-" 늘임, "." 쉼) ---------- */
+const CHORDS = {
+  C: ["C", "E", "G"], Cm: ["C", "D#", "G"], D: ["D", "F#", "A"], Dm: ["D", "F", "A"],
+  E: ["E", "G#", "B"], Em: ["E", "G", "B"], F: ["F", "A", "C"], "F#m": ["F#", "A", "C#"],
+  G: ["G", "B", "D"], Gm: ["G", "A#", "D"], A: ["A", "C#", "E"], Am: ["A", "C", "E"],
+  Bb: ["A#", "D", "F"], Ab: ["G#", "C", "D#"], Eb: ["D#", "G", "A#"]
+};
+const SONGS = {
+  title: { name: "모험 출발!", bpm: 132, bar: 8, lead: "square", arp: "triangle", style: "bounce",
+    chords: "C G Am F C G F G",
+    mel: "G4 - C5 - E5 - D5 C5 | D5 - - B4 G4 - . . | A4 - C5 - E5 - G5 - | F5 - E5 D5 C5 - . . | E5 - G5 - C6 - B5 A5 | G5 - D5 - B4 - D5 - | C5 - A4 - F5 - E5 D5 | D5 - - - G4 . . .",
+    drum: "k.h.s.hkk.h.s.h.h" },
+  village: { name: "마을 쉼터", bpm: 96, bar: 8, lead: "triangle", arp: "sine", style: "pad",
+    chords: "F C Dm Bb F C Bb C",
+    mel: "A4 - C5 - F5 - - - | E5 - D5 - C5 - - - | D5 - F5 - A5 - G5 F5 | F5 - - D5 - - . . | C5 - A4 - C5 - F5 - | G5 - - E5 - - C5 - | D5 - - F5 - - E5 D5 | C5 - - - - - . .",
+    drum: "....h.......h..." },
+  grass: { name: "초록 풀밭 산책", bpm: 118, bar: 8, lead: "square", arp: "triangle", style: "bounce",
+    chords: "G Em C D G Em C D",
+    mel: "B4 . D5 . G5 - F#5 G5 | E5 - . B4 G4 - . . | C5 . E5 . G5 - A5 G5 | F#5 - E5 - D5 - . . | B4 . D5 . G5 - B5 A5 | G5 - E5 - B4 - E5 - | C5 - E5 - A5 - G5 E5 | D5 - F#5 - G5 - . .",
+    drum: "k.h.s.h.k.h.s.hh" },
+  fire: { name: "화산 행진", bpm: 124, bar: 8, lead: "sawtooth", arp: "square", style: "march",
+    chords: "Dm Bb C A Dm Bb C A",
+    mel: "D5 - . D5 F5 - D5 . | A#4 - . A#4 D5 - F5 - | C5 - . C5 E5 - G5 - | A5 - G5 - F5 - E5 - | D5 . D5 . A5 - G5 F5 | F5 - D5 - A#4 - D5 - | E5 - C5 - G5 - E5 - | C#5 - - - A4 - . .",
+    drum: "k.s.k.s.kks.k.ss" },
+  electric: { name: "번개 언덕", bpm: 144, bar: 8, lead: "square", arp: "square", style: "arp",
+    chords: "Em C G D Em C G D",
+    mel: "E5 G5 B5 G5 E5 . B4 . | C5 E5 G5 E5 C5 . G4 . | D5 . G5 . B5 - A5 G5 | F#5 - A5 - D6 - . . | E5 . E5 G5 . G5 B5 . | C6 - B5 - G5 - E5 - | D5 - G5 - B5 - D6 - | C#6 - D6 - F#5 - . .",
+    drum: "khshkhshkhshkhsh" },
+  fairy: { name: "요정 꽃밭 왈츠", bpm: 108, bar: 6, lead: "sine", arp: "triangle", style: "waltz",
+    chords: "A D E A F#m D E A",
+    mel: "C#5 - E5 - A5 - | F#5 - - - D5 - | E5 - G#5 - B5 - | A5 - - - - - | C#6 - B5 - A5 - | F#5 - A5 - F#5 - | E5 - B4 - D5 - | C#5 - - - . .",
+    drum: "k...h.h...h." },
+  dino: { name: "공룡 계곡 둥둥", bpm: 110, bar: 8, lead: "triangle", arp: "square", style: "stomp",
+    chords: "Am Am F G Am Am Dm E",
+    mel: "A4 - - . A4 C5 - . | E5 - D5 - C5 - A4 - | F4 - A4 - C5 - - - | B4 - D5 - G5 - - . | A5 - - . G5 E5 - . | C5 - D5 - E5 - - - | F5 - E5 - D5 - A4 - | G#4 - B4 - E5 - . .",
+    drum: "k..ks.k.k..ks.kk" },
+  water: { name: "반짝 호수", bpm: 100, bar: 8, lead: "sine", arp: "triangle", style: "pad",
+    chords: "Bb Gm Eb F Bb Gm Eb F",
+    mel: "F5 - D5 - A#4 - D5 - | G5 - - - D5 - . . | D#5 - G5 - A#5 - A5 G5 | F5 - - - - - . . | D5 - F5 - A#5 - - - | A5 - G5 - D5 - - - | D#5 - - G5 - - C5 - | F5 - D5 - C5 - . .",
+    drum: "....h...s...h..." },
+  battle: { name: "두근두근 배틀", bpm: 158, bar: 8, lead: "square", arp: "sawtooth", style: "drive",
+    chords: "Am F G E Am F Dm E",
+    mel: "A5 - E5 - A5 - B5 C6 | A5 - - - F5 - C5 - | D5 - G5 - B5 - D6 - | B5 - - - G#5 - E5 - | A5 . A5 . C6 - B5 A5 | F5 - A5 - C6 - A5 - | D6 - C6 - A5 - F5 - | E5 - G#5 - B5 - E6 -",
+    drum: "khskkhskkhskkhss" },
+  legend: { name: "전설의 배틀", bpm: 146, bar: 8, lead: "sawtooth", arp: "square", style: "drive",
+    chords: "Cm Ab Bb G Cm Ab Bb G",
+    mel: "C5 - - G4 C5 - D#5 - | G#5 - - - G5 F5 D#5 - | F5 - - D5 F5 - A#5 - | B4 - D5 - G5 - - - | C6 - A#5 - G5 - D#5 - | F5 - G#5 - C6 - - - | D6 - C6 - A#5 - F5 - | G5 - - - B5 - D6 -",
+    drum: "k.skk.skk.skkkss" },
+  ending: { name: "모두 모았다!", bpm: 112, bar: 8, lead: "square", arp: "triangle", style: "bounce",
+    chords: "C F G C Am F G C",
+    mel: "C5 - E5 - G5 - C6 - | A5 - - F5 - - C6 - | B5 - G5 - D5 - G5 - | C6 - - - - - . . | E6 - D6 - C6 - A5 - | F5 - A5 - C6 - F6 - | D6 - - B5 - - G5 - | C6 - - - - - . .",
+    drum: "k.h.s.h.k.h.s.h." }
+};
+const NOTE_IDX = { C: 0, "C#": 1, D: 2, "D#": 3, E: 4, F: 5, "F#": 6, G: 7, "G#": 8, A: 9, "A#": 10, B: 11 };
+function noteFreq(name, oct) { return 440 * Math.pow(2, (NOTE_IDX[name] + (oct + 1) * 12 - 69) / 12); }
+function parseMelody(str) {
+  const toks = str.replace(/\|/g, " ").trim().split(/\s+/);
+  const out = [];
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i];
+    if (t === "-" || t === ".") { out.push(null); continue; }
+    const m = t.match(/^([A-G]#?)(\d)$/);
+    let len = 1;
+    while (toks[i + len] === "-") len++;
+    out.push({ f: noteFreq(m[1], +m[2]), len });
+  }
+  return out;
+}
+for (const k in SONGS) {
+  const s = SONGS[k];
+  s.notes = parseMelody(s.mel);
+  s.chordList = s.chords.split(" ").map(c => CHORDS[c]);
+  s.steps = s.notes.length;
+}
+
+const music = { cur: null, node: null, step: 0, next: 0, want: null, wantSince: 0, noise: null, master: null, duckUntil: 0 };
+function musicSetup(ctx) {
+  if (music.master) return;
+  music.master = ctx.createGain();
+  music.master.gain.value = 0.5;
+  music.master.connect(ctx.destination);
+  const len = Math.floor(ctx.sampleRate * 0.3);
+  music.noise = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = music.noise.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+}
+function mVoice(ctx, dest, type, f, t, dur, vol, slide) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.012);
+  g.gain.setValueAtTime(vol, t + Math.max(0.02, dur * 0.6));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(dest);
+  o.start(t); o.stop(t + dur + 0.03);
+}
+function mNoise(ctx, dest, t, dur, vol, hp) {
+  const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  src.buffer = music.noise;
+  f.type = "highpass"; f.frequency.value = hp;
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f); f.connect(g); g.connect(dest);
+  src.start(t); src.stop(t + dur + 0.02);
+}
+function playMusicStep(ctx, s, step, t, sd) {
+  const dest = music.node;
+  const n = s.notes[step];
+  const leadVol = s.lead === "sine" ? 0.09 : s.lead === "triangle" ? 0.08 : 0.035;
+  if (n) mVoice(ctx, dest, s.lead, n.f, t, n.len * sd * 0.92, leadVol);
+  const inBar = step % s.bar;
+  const ch = s.chordList[Math.floor(step / s.bar) % s.chordList.length];
+  const root = noteFreq(ch[0], 2);
+  // 베이스
+  const bassHit = s.style === "drive" ? true
+    : s.style === "waltz" ? inBar === 0
+    : s.style === "pad" ? inBar === 0 || inBar === 4
+    : s.style === "stomp" ? inBar === 0 || inBar === 3 || inBar === 4
+    : inBar % 2 === 0;
+  if (bassHit) {
+    const oct = (s.style === "bounce" || s.style === "march") && inBar % 4 === 2 ? 2 : 1;
+    const len = s.style === "pad" ? 4 : s.style === "waltz" ? 2 : 1;
+    mVoice(ctx, dest, "triangle", root * oct, t, sd * len * 0.9, 0.13);
+  }
+  // 화음 반주
+  if (s.style === "arp" || s.style === "drive") {
+    const nt = ch[inBar % 3];
+    mVoice(ctx, dest, s.arp, noteFreq(nt, 4), t, sd * 0.5, 0.018);
+  } else if (s.style === "waltz") {
+    if (inBar === 2 || inBar === 4) for (const nt of ch) mVoice(ctx, dest, s.arp, noteFreq(nt, 4), t, sd * 1.4, 0.022);
+  } else if (s.style === "pad") {
+    if (inBar === 0) for (const nt of ch) mVoice(ctx, dest, s.arp, noteFreq(nt, 4), t, sd * s.bar * 0.95, 0.025);
+  } else if (inBar % 2 === 1) {
+    for (const nt of ch) mVoice(ctx, dest, s.arp, noteFreq(nt, 4), t, sd * 0.45, 0.016);
+  }
+  // 북: 8분음표 칸마다 2글자(16분음표)
+  for (let h = 0; h < 2; h++) {
+    const c = s.drum[(inBar * 2 + h) % s.drum.length];
+    const tt = t + h * sd / 2;
+    if (c === "k") mVoice(ctx, dest, "sine", 150, tt, 0.16, 0.3, 45);
+    else if (c === "s") mNoise(ctx, dest, tt, 0.12, 0.12, 1500);
+    else if (c === "h") mNoise(ctx, dest, tt, 0.035, 0.05, 7000);
+  }
+}
+function pickMusic() {
+  const em = document.getElementById("endingModal");
+  if (em && !em.classList.contains("hidden")) return "ending";
+  if (gameState.screen === "title") return "title";
+  if (gameState.screen === "battle") {
+    const e = MONSTER_MAP[battle.enemyId];
+    return e && e.legendary ? "legend" : "battle";
+  }
+  const b = getBiomeAt(gameState.player.x, gameState.player.z);
+  return SONGS[b.id] ? b.id : "village";
+}
+function musicFadeOut(ctx) {
+  if (!music.node) return;
+  const old = music.node;
+  try {
+    old.gain.cancelScheduledValues(ctx.currentTime);
+    old.gain.setValueAtTime(old.gain.value, ctx.currentTime);
+    old.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.7);
+  } catch (e) {}
+  setTimeout(() => { try { old.disconnect(); } catch (e) {} }, 1600);
+  music.node = null;
+  music.cur = null;
+}
+function musicDuck(sec) {
+  if (!audioCtx || !music.master) return;
+  const t = audioCtx.currentTime;
+  try {
+    music.master.gain.cancelScheduledValues(t);
+    music.master.gain.setValueAtTime(0.12, t + 0.03);
+    music.master.gain.setValueAtTime(0.12, t + sec);
+    music.master.gain.linearRampToValueAtTime(0.5, t + sec + 0.6);
+  } catch (e) {}
+}
+function updateMusic(nowSec) {
+  const ctx = audioCtx;
+  if (!ctx || ctx.state !== "running") return;
+  musicSetup(ctx);
+  if (gameState.muted || gameState.musicOff) { musicFadeOut(ctx); return; }
+  const w = pickMusic();
+  if (w !== music.want) { music.want = w; music.wantSince = nowSec; }
+  // 구역 경계에서 왔다 갔다 할 때 곡이 자꾸 바뀌지 않게 잠깐 기다린다
+  const FIELD_SONGS = ["village", "grass", "fire", "electric", "fairy", "dino", "water"];
+  const wait = FIELD_SONGS.includes(music.cur) && FIELD_SONGS.includes(w) ? 1.5 : 0;
+  if (w !== music.cur && nowSec - music.wantSince >= wait) {
+    musicFadeOut(ctx);
+    music.node = ctx.createGain();
+    music.node.gain.setValueAtTime(0.0001, ctx.currentTime);
+    music.node.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.8);
+    music.node.connect(music.master);
+    music.cur = w;
+    music.step = 0;
+    music.next = ctx.currentTime + 0.15;
+  }
+  if (!music.node) return;
+  const s = SONGS[music.cur];
+  const sd = 60 / s.bpm / 2;
+  if (music.next < ctx.currentTime - 0.1) music.next = ctx.currentTime + 0.05;
+  while (music.next < ctx.currentTime + 0.25) {
+    playMusicStep(ctx, s, music.step, music.next, sd);
+    music.next += sd;
+    music.step = (music.step + 1) % s.steps;
+  }
+}
+function toggleMusic() {
+  gameState.musicOff = !gameState.musicOff;
+  const b = document.getElementById("musicBtn");
+  if (b) b.textContent = gameState.musicOff ? "🎵 끔" : "🎵 켬";
+  saveGame();
+}
+["catchSuccess", "levelUp", "legendary", "fanfare", "heal"].forEach(k => {
+  const f = sfx[k];
+  sfx[k] = function () { musicDuck(1.6); return f.apply(this, arguments); };
+});
+// 첫 터치 때 소리 장치를 깨운다 (태블릿은 손을 대야 소리가 난다)
+window.addEventListener("pointerdown", () => { ensureAudio(); }, { passive: true });
+
 /* =========================================================
    3. 구역, 속성, 33마리 오리지널 몬스터 데이터
    ========================================================= */
@@ -1669,6 +1892,7 @@ const gameState = {
   titleStep: "hero", // 'hero', 'starter'
   hero: "jiwoo",
   muted: false,
+  musicOff: false,
   player: { x: 0, z: 4, rotY: 0, walkPhase: 0 },
   caught: {}, // { id: { id, level, hp, maxHp } }
   activeId: 1,
@@ -1689,6 +1913,7 @@ function saveGame() {
     const payload = {
       hero: gameState.hero,
       muted: gameState.muted,
+      musicOff: gameState.musicOff,
       caught: gameState.caught,
       activeId: gameState.activeId,
       legendaryUnlocked: gameState.legendaryUnlocked,
@@ -1708,6 +1933,7 @@ function loadGame() {
     gameState.hero = typeof data.hero === "string" && Object.prototype.hasOwnProperty.call(HEROES, data.hero)
       ? data.hero : "jiwoo";
     gameState.muted = !!data.muted;
+    gameState.musicOff = !!data.musicOff;
     gameState.caught = data.caught;
     gameState.activeId = data.activeId && data.caught[data.activeId]
       ? data.activeId : Number(Object.keys(data.caught)[0]);
@@ -3271,6 +3497,7 @@ function toggleMute() {
   gameState.muted = !gameState.muted;
   document.getElementById("muteBtn").textContent = gameState.muted ? "🔇" : "🔊";
   saveGame();
+  if (!gameState.muted) ensureAudio();
   if (!gameState.muted) sfx.tap();
 }
 
@@ -3346,6 +3573,7 @@ function enterField() {
   gameState.screen = "field";
   document.getElementById("startScreen").classList.add("hidden");
   document.getElementById("fieldHud").classList.remove("hidden");
+  document.getElementById("musicBtn").textContent = gameState.musicOff ? "🎵 끔" : "🎵 켬";
   document.getElementById("muteBtn").textContent = gameState.muted ? "🔇" : "🔊";
   document.getElementById("fingerGuide").classList.toggle("hidden", gameState.tutorialDone);
   updateFieldHud();
@@ -3800,6 +4028,7 @@ function loop(now) {
   if (gameState.screen === "field") updateField(dt, time);
   else if (gameState.screen === "battle") updateBattle(dt);
   renderScene(time);
+  try { updateMusic(time); } catch (e) {}
   updateConfetti(dt);
   requestAnimationFrame(loop);
 }
