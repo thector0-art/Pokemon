@@ -495,6 +495,7 @@
     background: #ffffff;
     border-color: #4ea8de;
   }
+  .dex-card.hiddenmon { border-color: #9b5de5; }
   .dex-card.legendary.caught {
     background: linear-gradient(180deg, #fffbe6, #fff0b3);
     border-color: #ff9f1c;
@@ -747,8 +748,8 @@
 <!-- 엔딩 축하 모달 -->
 <div id="endingModal" class="modal-backdrop hidden">
   <div class="modal-box confirm-box" style="max-width:560px;background:linear-gradient(180deg,#fffdf2,#fff3cc);">
-    <h2 style="margin:0;font-size:32px;color:#e76f51;">👑 몬스터 박사 탄생! 🎉</h2>
-    <p style="font-size:22px;color:#1d3557;">우와! 전설 몬스터까지 33마리를 전부 모았어요!<br><span id="endingHeroName">지우</span>, 최고의 모험가예요!</p>
+    <h2 id="endingTitle" style="margin:0;font-size:32px;color:#e76f51;">👑 몬스터 박사 탄생! 🎉</h2>
+    <p style="font-size:22px;color:#1d3557;"><span id="endingText">우와! 전설 몬스터까지 33마리를 전부 모았어요!</span><br><span id="endingHeroName">지우</span>, 최고의 모험가예요!</p>
     <div class="confirm-actions">
       <button class="btn btn-gold" onclick="closeEnding()">🌟 계속 놀기</button>
       <button class="btn btn-blue" onclick="closeEnding(); openDexModal();">📖 도감 보기</button>
@@ -1544,7 +1545,7 @@ const sfx = {
   }
 };
 
-/* ---------- 배경음악: 직접 작곡한 오리지널 곡 11개 (8분음표 단위, "-" 늘임, "." 쉼) ---------- */
+/* ---------- 배경음악 (16비트 느낌): 직접 작곡한 오리지널 곡 11개 (8분음표 단위, "-" 늘임, "." 쉼) ---------- */
 const CHORDS = {
   C: ["C", "E", "G"], Cm: ["C", "D#", "G"], D: ["D", "F#", "A"], Dm: ["D", "F", "A"],
   E: ["E", "G#", "B"], Em: ["E", "G", "B"], F: ["F", "A", "C"], "F#m": ["F#", "A", "C#"],
@@ -1619,75 +1620,224 @@ for (const k in SONGS) {
   s.steps = s.notes.length;
 }
 
-const music = { cur: null, node: null, step: 0, next: 0, want: null, wantSince: 0, noise: null, master: null, duckUntil: 0 };
+const SONG_INST = {
+  title: ["brass", "pulse"], village: ["flute", "bell"], grass: ["pulse", "flute"], fire: ["brass", "organ"],
+  electric: ["pulse", "bell"], fairy: ["bell", "flute"], dino: ["organ", "brass"], water: ["flute", "bell"],
+  battle: ["brass", "pulse"], legend: ["brass", "strings"], ending: ["brass", "bell"]
+};
+const INST = {
+  brass: { w: ["sawtooth", "sawtooth"], det: 9, cut: 2600, cutStart: 700, a: 0.03, vol: 0.05, vib: true },
+  pulse: { w: ["square", "square"], det: 7, cut: 3400, a: 0.01, vol: 0.034, vib: true },
+  flute: { w: ["sine", "triangle"], det: 4, a: 0.05, vol: 0.085, vib: true },
+  bell: { w: ["sine", "sine"], ratio2: 2.0, a: 0.005, vol: 0.085, decay: true },
+  organ: { w: ["triangle", "sine"], ratio2: 2.0, a: 0.02, vol: 0.08 },
+  strings: { w: ["sawtooth", "sawtooth"], det: 13, cut: 1500, a: 0.2, vol: 0.026 },
+  stab: { w: ["square"], cut: 3000, a: 0.008, vol: 0.05 }
+};
+const music = { cur: null, node: null, step: 0, next: 0, pass: 0, want: null, wantSince: 0, noise: null, master: null, rev: null, echo: null, delay: null };
 function musicSetup(ctx) {
   if (music.master) return;
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.2;
+  comp.connect(ctx.destination);
   music.master = ctx.createGain();
   music.master.gain.value = 0.5;
-  music.master.connect(ctx.destination);
-  const len = Math.floor(ctx.sampleRate * 0.3);
+  music.master.connect(comp);
+  const len = Math.floor(ctx.sampleRate * 0.4);
   music.noise = ctx.createBuffer(1, len, ctx.sampleRate);
   const d = music.noise.getChannelData(0);
   for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  // 울림 (리버브)
+  const conv = ctx.createConvolver();
+  const rl = Math.floor(ctx.sampleRate * 1.1);
+  const ir = ctx.createBuffer(2, rl, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const dd = ir.getChannelData(ch);
+    for (let i = 0; i < rl; i++) dd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / rl, 3);
+  }
+  conv.buffer = ir;
+  music.rev = ctx.createGain();
+  music.rev.gain.value = 0.3;
+  music.rev.connect(conv);
+  conv.connect(music.master);
+  // 메아리 (딜레이)
+  const dl = ctx.createDelay(1.0), fb = ctx.createGain(), dlf = ctx.createBiquadFilter();
+  dl.delayTime.value = 0.34; fb.gain.value = 0.28;
+  dlf.type = "lowpass"; dlf.frequency.value = 2500;
+  music.echo = ctx.createGain();
+  music.echo.gain.value = 0.22;
+  music.echo.connect(dl); dl.connect(dlf); dlf.connect(fb); fb.connect(dl); dlf.connect(music.master);
+  music.delay = dl;
 }
-function mVoice(ctx, dest, type, f, t, dur, vol, slide) {
+function outNode(ctx, dest, pan) {
+  if (!pan || !ctx.createStereoPanner) return dest;
+  const p = ctx.createStereoPanner();
+  p.pan.value = pan;
+  p.connect(dest);
+  return p;
+}
+function mInst(ctx, dest, name, f, t, dur, volMul = 1, pan = 0) {
+  const I = INST[name];
+  const g = ctx.createGain();
+  let head = g;
+  if (I.cut) {
+    const filt = ctx.createBiquadFilter();
+    filt.type = "lowpass"; filt.Q.value = 1.2;
+    filt.frequency.setValueAtTime(I.cutStart || I.cut, t);
+    if (I.cutStart) filt.frequency.linearRampToValueAtTime(I.cut, t + 0.08);
+    filt.connect(g);
+    head = filt;
+  }
+  const vol = I.vol * volMul;
+  const end = t + dur;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(vol, t + I.a);
+  let stopAt;
+  if (I.decay) {
+    stopAt = t + Math.max(dur, 0.7);
+    g.gain.exponentialRampToValueAtTime(0.0001, stopAt);
+  } else {
+    g.gain.setValueAtTime(vol, Math.max(t + I.a, end - 0.06));
+    g.gain.exponentialRampToValueAtTime(0.0001, end + 0.08);
+    stopAt = end + 0.1;
+  }
+  stopAt += 0.02;
+  g.connect(outNode(ctx, dest, pan));
+  if (music.rev) g.connect(music.rev);
+  let lg = null;
+  if (I.vib && dur > 0.35) {
+    const lfo = ctx.createOscillator();
+    lg = ctx.createGain();
+    lfo.frequency.value = 5.5;
+    lg.gain.setValueAtTime(0, t);
+    lg.gain.linearRampToValueAtTime(f * 0.007, t + 0.3);
+    lfo.connect(lg);
+    lfo.start(t); lfo.stop(stopAt);
+  }
+  // 느린 기기(그래픽 최저 단계)에서는 한 겹 소리로 가볍게
+  const waves = typeof quality === "number" && quality === 0 && !I.ratio2 ? [I.w[0]] : I.w;
+  waves.forEach((w, i) => {
+    const o = ctx.createOscillator();
+    o.type = w;
+    o.frequency.setValueAtTime(f * (i === 1 && I.ratio2 ? I.ratio2 : 1), t);
+    if (I.det) o.detune.value = i === 0 ? -I.det : I.det;
+    if (lg) lg.connect(o.frequency);
+    if (i === 1 && I.ratio2) {
+      const og = ctx.createGain();
+      og.gain.value = 0.35;
+      og.connect(head);
+      o.connect(og);
+    } else o.connect(head);
+    o.start(t); o.stop(stopAt);
+  });
+  return g;
+}
+function mBass(ctx, dest, f, t, dur, vol) {
+  const filt = ctx.createBiquadFilter(), g = ctx.createGain();
+  filt.type = "lowpass"; filt.Q.value = 4;
+  filt.frequency.setValueAtTime(1000, t);
+  filt.frequency.exponentialRampToValueAtTime(280, t + Math.min(dur, 0.3));
+  filt.connect(g); g.connect(dest);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.01);
+  g.gain.setValueAtTime(vol * 0.8, t + dur * 0.7);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g2 = ctx.createGain();
+  o1.type = "sawtooth"; o1.frequency.value = f; o1.connect(filt);
+  o2.type = "sine"; o2.frequency.value = f; g2.gain.value = 1.3; o2.connect(g2); g2.connect(g);
+  o1.start(t); o2.start(t); o1.stop(t + dur + 0.02); o2.stop(t + dur + 0.02);
+}
+function mTone(ctx, dest, type, f, t, dur, vol, slide) {
   const o = ctx.createOscillator(), g = ctx.createGain();
   o.type = type;
   o.frequency.setValueAtTime(f, t);
   if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.linearRampToValueAtTime(vol, t + 0.012);
-  g.gain.setValueAtTime(vol, t + Math.max(0.02, dur * 0.6));
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g); g.connect(dest);
-  o.start(t); o.stop(t + dur + 0.03);
-}
-function mNoise(ctx, dest, t, dur, vol, hp) {
-  const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-  src.buffer = music.noise;
-  f.type = "highpass"; f.frequency.value = hp;
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  src.connect(f); f.connect(g); g.connect(dest);
-  src.start(t); src.stop(t + dur + 0.02);
+  o.connect(g); g.connect(dest);
+  o.start(t); o.stop(t + dur + 0.02);
+  return g;
 }
-function playMusicStep(ctx, s, step, t, sd) {
+function mNoise(ctx, dest, t, dur, vol, freq, type = "highpass", pan = 0, rev = false) {
+  const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  src.buffer = music.noise;
+  f.type = type; f.frequency.value = freq;
+  if (type === "bandpass") f.Q.value = 0.8;
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f); f.connect(g); g.connect(outNode(ctx, dest, pan));
+  if (rev && music.rev) g.connect(music.rev);
+  src.start(t); src.stop(t + Math.min(dur + 0.02, 0.39));
+}
+function harmonyBelow(f, ch) {
+  let best = 0;
+  for (const nt of ch) for (let o = 3; o <= 5; o++) {
+    const c = noteFreq(nt, o);
+    if (c < f * 0.94 && c > f * 0.55 && c > best) best = c;
+  }
+  return best;
+}
+function mDrum(ctx, dest, c, t) {
+  if (c === "k") {
+    mTone(ctx, dest, "sine", 160, t, 0.18, 0.5, 42);
+    mNoise(ctx, dest, t, 0.012, 0.08, 3000);
+  } else if (c === "s") {
+    mNoise(ctx, dest, t, 0.17, 0.2, 1900, "bandpass", 0, true);
+    mTone(ctx, dest, "triangle", 210, t, 0.09, 0.13, 150);
+  } else if (c === "h") mNoise(ctx, dest, t, 0.04, 0.05, 8000, "highpass", 0.3);
+  else if (c === "o") mNoise(ctx, dest, t, 0.22, 0.05, 7000, "highpass", 0.3);
+  else if (c === "c") mNoise(ctx, dest, t, 0.39, 0.09, 4500, "highpass", -0.3, true);
+  else if (c === "t") mTone(ctx, dest, "sine", 220, t, 0.2, 0.3, 110);
+  else if (c === "T") mTone(ctx, dest, "sine", 150, t, 0.25, 0.32, 75);
+}
+function playMusicStep(ctx, s, step, t, sd, pass) {
   const dest = music.node;
-  const n = s.notes[step];
-  const leadVol = s.lead === "sine" ? 0.09 : s.lead === "triangle" ? 0.08 : 0.035;
-  if (n) mVoice(ctx, dest, s.lead, n.f, t, n.len * sd * 0.92, leadVol);
+  const [leadI, harmI] = SONG_INST[music.cur] || ["pulse", "bell"];
   const inBar = step % s.bar;
-  const ch = s.chordList[Math.floor(step / s.bar) % s.chordList.length];
-  const root = noteFreq(ch[0], 2);
+  const barIdx = Math.floor(step / s.bar);
+  const ch = s.chordList[barIdx % s.chordList.length];
+  const n = s.notes[step];
+  if (n) {
+    const dur = n.len * sd * 0.95;
+    const g = mInst(ctx, dest, leadI, n.f, t, dur, 1, -0.15);
+    if (music.echo) g.connect(music.echo);
+    if (pass % 2 === 1 && !(typeof quality === "number" && quality === 0)) {
+      const h = harmonyBelow(n.f, ch);
+      if (h) mInst(ctx, dest, harmI, h, t, dur, 0.7, 0.35);
+    }
+  }
   // 베이스
+  const root = noteFreq(ch[0], 2);
   const bassHit = s.style === "drive" ? true
     : s.style === "waltz" ? inBar === 0
     : s.style === "pad" ? inBar === 0 || inBar === 4
     : s.style === "stomp" ? inBar === 0 || inBar === 3 || inBar === 4
     : inBar % 2 === 0;
   if (bassHit) {
-    const oct = (s.style === "bounce" || s.style === "march") && inBar % 4 === 2 ? 2 : 1;
+    const oct = (s.style === "bounce" || s.style === "march" || s.style === "drive") && inBar % 4 === 2 ? 2 : 1;
     const len = s.style === "pad" ? 4 : s.style === "waltz" ? 2 : 1;
-    mVoice(ctx, dest, "triangle", root * oct, t, sd * len * 0.9, 0.13);
+    mBass(ctx, dest, root * oct, t, sd * len * 0.92, 0.14);
   }
-  // 화음 반주
+  // 반주
   if (s.style === "arp" || s.style === "drive") {
     const nt = ch[inBar % 3];
-    mVoice(ctx, dest, s.arp, noteFreq(nt, 4), t, sd * 0.5, 0.018);
+    mInst(ctx, dest, s.style === "arp" ? "bell" : "stab", noteFreq(nt, 4), t, sd * 0.5, s.style === "arp" ? 0.35 : 0.45, inBar % 2 ? 0.45 : -0.45);
   } else if (s.style === "waltz") {
-    if (inBar === 2 || inBar === 4) for (const nt of ch) mVoice(ctx, dest, s.arp, noteFreq(nt, 4), t, sd * 1.4, 0.022);
-  } else if (s.style === "pad") {
-    if (inBar === 0) for (const nt of ch) mVoice(ctx, dest, s.arp, noteFreq(nt, 4), t, sd * s.bar * 0.95, 0.025);
-  } else if (inBar % 2 === 1) {
-    for (const nt of ch) mVoice(ctx, dest, s.arp, noteFreq(nt, 4), t, sd * 0.45, 0.016);
+    if (inBar === 2 || inBar === 4) ch.forEach((nt, i) => mInst(ctx, dest, "organ", noteFreq(nt, 4), t, sd * 1.4, 0.32, i - 1));
+  } else if (inBar % 2 === 1 && s.style !== "pad") {
+    ch.forEach((nt, i) => mInst(ctx, dest, "stab", noteFreq(nt, 4), t, sd * 0.42, 0.32, (i - 1) * 0.5));
   }
-  // 북: 8분음표 칸마다 2글자(16분음표)
+  // 현악 패드: 마디 첫 박에 화음을 길게
+  if (inBar === 0) ch.forEach((nt, i) => mInst(ctx, dest, "strings", noteFreq(nt, 4), t, sd * s.bar * 0.96, s.style === "pad" ? 1.2 : 0.8, (i - 1) * 0.6));
+  // 북
+  const hasKick = s.drum.indexOf("k") >= 0;
+  if (step === 0 && hasKick && pass > 0) mDrum(ctx, dest, "c", t);
+  const lastBar = barIdx === s.chordList.length - 1;
   for (let h = 0; h < 2; h++) {
-    const c = s.drum[(inBar * 2 + h) % s.drum.length];
-    const tt = t + h * sd / 2;
-    if (c === "k") mVoice(ctx, dest, "sine", 150, tt, 0.16, 0.3, 45);
-    else if (c === "s") mNoise(ctx, dest, tt, 0.12, 0.12, 1500);
-    else if (c === "h") mNoise(ctx, dest, tt, 0.035, 0.05, 7000);
+    let c = s.drum[(inBar * 2 + h) % s.drum.length];
+    // 반복 끝 마디에는 탐탐 필인
+    if (hasKick && lastBar && pass % 2 === 1 && inBar >= s.bar - 2) c = h === 0 ? "t" : "T";
+    mDrum(ctx, dest, c, t + h * sd / 2);
   }
 }
 function pickMusic() {
@@ -1741,16 +1891,19 @@ function updateMusic(nowSec) {
     music.node.connect(music.master);
     music.cur = w;
     music.step = 0;
+    music.pass = 0;
     music.next = ctx.currentTime + 0.15;
+    if (music.delay) music.delay.delayTime.setValueAtTime(Math.min(0.9, 60 / SONGS[w].bpm * 0.75), ctx.currentTime);
   }
   if (!music.node) return;
   const s = SONGS[music.cur];
   const sd = 60 / s.bpm / 2;
   if (music.next < ctx.currentTime - 0.1) music.next = ctx.currentTime + 0.05;
   while (music.next < ctx.currentTime + 0.25) {
-    playMusicStep(ctx, s, music.step, music.next, sd);
+    playMusicStep(ctx, s, music.step, music.next, sd, music.pass);
     music.next += sd;
     music.step = (music.step + 1) % s.steps;
+    if (music.step === 0) music.pass++;
   }
 }
 function toggleMusic() {
@@ -1871,8 +2024,49 @@ const MONSTERS = [
   // 전설 3마리 (31~33)
   { id: 31, name: "태양불사조", type: "fire", legendary: true, desc: "황금빛 날개로 하늘을 밝히는 전설의 불새!", col: [1.0, 0.48, 0.14], acc: [1.0, 0.92, 0.25], body: "tall", bs: [0.92, 1.05, 0.92], hs: 0.62, legs: 2, wings: "bird", crest: "flame", tail: "fluffy", aura: true },
   { id: 32, name: "은하수용왕", type: "water", legendary: true, desc: "반짝이는 은하수 파도를 몰고 다니는 전설의 용!", col: [0.22, 0.62, 1.0], acc: [0.85, 0.95, 1.0], body: "wide", bs: [0.94, 0.88, 1.24], hs: 0.64, legs: 4, horns: "antler", wings: "fairy", tail: "fin", aura: true },
-  { id: 33, name: "무지개별왕", type: "fairy", legendary: true, desc: "모든 몬스터들의 친구인 반짝이는 전설의 왕!", col: [0.96, 0.64, 0.96], acc: [1.0, 0.90, 0.28], body: "sphere", bs: [1.05, 1.05, 1.05], hs: 0, legs: 2, ears: "rabbit", wings: "fairy", crest: "star", aura: true }
+  { id: 33, name: "무지개별왕", type: "fairy", legendary: true, desc: "모든 몬스터들의 친구인 반짝이는 전설의 왕!", col: [0.96, 0.64, 0.96], acc: [1.0, 0.90, 0.28], body: "sphere", bs: [1.05, 1.05, 1.05], hs: 0, legs: 2, ears: "rabbit", wings: "fairy", crest: "star", aura: true },
+
+  // 새 친구 1무리 (34~39): 모험 8분
+  { id: 34, name: "숯불다람쥐", type: "fire", desc: "볼 주머니에 따끈한 숯불 도토리를 숨겨요!", col: [0.92, 0.44, 0.22], acc: [1, 0.80, 0.30], body: "sphere", bs: [0.60, 0.66, 0.60], hs: 0, legs: 2, ears: "round", tail: "fluffy" },
+  { id: 35, name: "물총오징어", type: "water", desc: "물총을 쏘며 친구들과 신나게 물놀이해요!", col: [0.98, 0.62, 0.72], acc: [0.40, 0.80, 1], body: "tall", bs: [0.56, 0.86, 0.56], hs: 0, legs: 0, fins: "side", tail: "fin" },
+  { id: 36, name: "도토리곰", type: "grass", desc: "머리에 새싹 모자를 쓴 꼬마 곰이에요!", col: [0.62, 0.44, 0.26], acc: [0.36, 0.72, 0.30], body: "sphere", bs: [0.70, 0.74, 0.70], hs: 0.50, legs: 2, ears: "bear", leaf: "sprout" },
+  { id: 37, name: "찌릿햄찌", type: "electric", desc: "볼주머니에 번개를 모아 반짝반짝 빛나요!", col: [1, 0.86, 0.36], acc: [1, 0.55, 0.20], body: "sphere", bs: [0.60, 0.60, 0.60], hs: 0, legs: 2, ears: "round", tail: "bolt" },
+  { id: 38, name: "아기뿔룡", type: "dino", desc: "작은 뿔로 친구를 번쩍 들어 올려요!", col: [0.50, 0.72, 0.56], acc: [1, 0.92, 0.70], body: "wide", bs: [0.64, 0.56, 0.90], hs: 0.48, legs: 4, horns: "two", spikes: "head", tail: "dino" },
+  { id: 39, name: "꽃잎다람이", type: "fairy", desc: "꽃잎 꼬리로 바람을 살랑살랑 일으켜요!", col: [1, 0.74, 0.84], acc: [0.60, 0.90, 0.50], body: "sphere", bs: [0.60, 0.64, 0.60], hs: 0, legs: 2, ears: "cat", tail: "fluffy", leaf: "flower" },
+
+  // 새 친구 2무리 (40~45): 모험 20분
+  { id: 40, name: "불꽃갈기사자", type: "fire", desc: "갈기가 활활 타오르는 용감한 사자예요!", col: [1, 0.60, 0.20], acc: [0.90, 0.22, 0.12], body: "wide", bs: [0.66, 0.62, 0.90], hs: 0.52, legs: 4, ears: "round", crest: "flame", tail: "long" },
+  { id: 41, name: "구름고래", type: "water", desc: "등에서 무지개 물을 뿜어 올려요!", col: [0.36, 0.52, 0.92], acc: [0.90, 0.96, 1], body: "wide", bs: [0.80, 0.60, 1.0], hs: 0, legs: 0, fins: "dorsal", tail: "fin" },
+  { id: 42, name: "말랑선인장", type: "grass", desc: "가시가 있지만 안아 주면 말랑해요!", col: [0.36, 0.70, 0.36], acc: [1, 0.50, 0.70], body: "tall", bs: [0.52, 0.90, 0.52], hs: 0, legs: 2, spikes: "cactus", leaf: "flower" },
+  { id: 43, name: "번개여우", type: "electric", desc: "번개 꼬리로 밤길을 환하게 비춰요!", col: [0.98, 0.92, 0.40], acc: [0.30, 0.40, 0.90], body: "wide", bs: [0.58, 0.56, 0.86], hs: 0.50, legs: 4, ears: "cat", tail: "bolt" },
+  { id: 44, name: "이끼등거북", type: "dino", desc: "등딱지 위에서 작은 풀이 자라요!", col: [0.56, 0.60, 0.42], acc: [0.74, 0.58, 0.40], body: "box", bs: [0.86, 0.56, 0.90], hs: 0, legs: 4, spikes: "back", leaf: "sprout" },
+  { id: 45, name: "구름양", type: "fairy", desc: "폭신한 털로 낮잠 친구가 되어 줘요!", col: [0.98, 0.97, 1], acc: [0.78, 0.66, 0.96], body: "sphere", bs: [0.78, 0.72, 0.78], hs: 0.46, legs: 4, ears: "floppy", horns: "curved", crest: "halo" },
+
+  // 새 친구 3무리 (46~51): 모험 35분
+  { id: 46, name: "꼬마불꽃룡", type: "fire", desc: "작은 날개로 퍼덕퍼덕 불꽃 하늘을 날아요!", col: [0.90, 0.30, 0.25], acc: [1, 0.80, 0.30], body: "tall", bs: [0.60, 0.84, 0.62], hs: 0.54, legs: 2, wings: "bird", horns: "two", tail: "dino", crest: "flame" },
+  { id: 47, name: "진주조개", type: "water", desc: "반짝 진주를 친구에게 선물로 나눠 줘요!", col: [0.96, 0.78, 0.86], acc: [0.50, 0.86, 1], body: "sphere", bs: [0.70, 0.62, 0.70], hs: 0, legs: 0, fins: "side", crest: "star" },
+  { id: 48, name: "버섯할아범", type: "grass", desc: "커다란 버섯 모자 아래 지혜가 가득해요!", col: [0.86, 0.76, 0.60], acc: [0.90, 0.26, 0.24], body: "box", bs: [0.62, 0.72, 0.62], hs: 0, legs: 2, crest: "mushroom" },
+  { id: 49, name: "삐빅로봇곰", type: "electric", desc: "배꼽 버튼을 누르면 삐빅 춤을 춰요!", col: [0.70, 0.76, 0.84], acc: [1, 0.85, 0.20], body: "box", bs: [0.72, 0.80, 0.68], hs: 0.50, legs: 2, ears: "bear", horns: "single", tail: "bolt" },
+  { id: 50, name: "날개공룡", type: "dino", desc: "커다란 날개로 계곡 위를 빙글빙글 날아요!", col: [0.66, 0.50, 0.70], acc: [1, 0.80, 0.50], body: "tall", bs: [0.56, 0.80, 0.60], hs: 0.52, legs: 2, wings: "bird", horns: "curved", tail: "long" },
+  { id: 51, name: "별똥고양이", type: "fairy", desc: "꼬리 끝에서 별똥별이 톡톡 떨어져요!", col: [0.40, 0.36, 0.70], acc: [1, 0.90, 0.40], body: "sphere", bs: [0.62, 0.66, 0.62], hs: 0.48, legs: 4, ears: "cat", tail: "long", crest: "star", wings: "fairy" },
+
+  // 히든 몬스터 (52~54): 지도 끝 비밀 장소에 숨어 있어요
+  { id: 52, name: "숨바꼭질냥", type: "grass", hidden: true, spot: [-2.9, 60], hint: "초록 풀밭 가장 바깥 끝에서 반짝이는 것을 찾아봐요!", desc: "숨바꼭질 챔피언! 아주 가까이 가야만 보여요!", col: [0.36, 0.44, 0.40], acc: [0.60, 1, 0.50], body: "sphere", bs: [0.60, 0.62, 0.60], hs: 0.46, legs: 4, ears: "cat", tail: "long", leaf: "sprout" },
+  { id: 53, name: "보석두더지", type: "electric", hidden: true, spot: [-0.25, 62], hint: "번개 언덕 끝자락, 요정 꽃밭 옆을 살펴봐요!", desc: "땅속에서 반짝이는 보석을 모으는 수줍은 두더지!", col: [0.50, 0.40, 0.62], acc: [0.40, 1, 0.95], body: "box", bs: [0.70, 0.60, 0.70], hs: 0, legs: 4, spikes: "back", crest: "star" },
+  { id: 54, name: "오로라해파리", type: "water", hidden: true, spot: [2.3, 60], hint: "반짝 호수 맨 끝, 공룡 계곡 옆에서 반짝임을 찾아요!", desc: "밤하늘 오로라 빛으로 둥실둥실 춤을 춰요!", col: [0.70, 0.92, 1], acc: [1, 0.60, 0.95], body: "sphere", bs: [0.70, 0.60, 0.70], hs: 0, legs: 0, fins: "side", wings: "fairy", crest: "halo" }
 ];
+
+// 모험 시간이 쌓이면 새 친구 무리가 나타나요
+const NEW_WAVES = [
+  { min: 8, ids: [34, 35, 36, 37, 38, 39] },
+  { min: 20, ids: [40, 41, 42, 43, 44, 45] },
+  { min: 35, ids: [46, 47, 48, 49, 50, 51] }
+];
+function waveOf(id) { return NEW_WAVES.findIndex(w => w.ids.includes(id)); }
+function isSpeciesOut(id) {
+  const w = waveOf(id);
+  return w < 0 || !!gameState.wavesUnlocked[w];
+}
 
 const MONSTER_MAP = {};
 MONSTERS.forEach(m => { MONSTER_MAP[m.id] = m; });
@@ -1898,7 +2092,10 @@ const gameState = {
   activeId: 1,
   legendaryUnlocked: { 31: false, 32: false, 33: false },
   tutorialDone: false,
-  endingShown: false
+  endingShown: false,
+  finalEndingShown: false,
+  playTime: 0,
+  wavesUnlocked: {}
 };
 
 function calcStats(monId, level) {
@@ -1918,7 +2115,10 @@ function saveGame() {
       activeId: gameState.activeId,
       legendaryUnlocked: gameState.legendaryUnlocked,
       tutorialDone: gameState.tutorialDone,
-      endingShown: gameState.endingShown
+      endingShown: gameState.endingShown,
+      finalEndingShown: gameState.finalEndingShown,
+      playTime: Math.floor(gameState.playTime),
+      wavesUnlocked: gameState.wavesUnlocked
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
   } catch (e) {}
@@ -1939,6 +2139,9 @@ function loadGame() {
       ? data.activeId : Number(Object.keys(data.caught)[0]);
     gameState.legendaryUnlocked = data.legendaryUnlocked || { 31: false, 32: false, 33: false };
     gameState.tutorialDone = !!data.tutorialDone;
+    gameState.finalEndingShown = !!data.finalEndingShown;
+    gameState.playTime = Math.max(0, Number(data.playTime) || 0);
+    gameState.wavesUnlocked = data.wavesUnlocked && typeof data.wavesUnlocked === "object" ? data.wavesUnlocked : {};
     gameState.endingShown = !!data.endingShown;
     return true;
   } catch (e) {
@@ -2049,7 +2252,9 @@ function spawnFieldMonster(speciesId, minDist = 10) {
   const m = MONSTER_MAP[speciesId];
   if (!m) return;
   let pos;
-  if (m.legendary) {
+  if (m.hidden) {
+    pos = { x: Math.cos(m.spot[0]) * m.spot[1], z: Math.sin(m.spot[0]) * m.spot[1] };
+  } else if (m.legendary) {
     const idx = speciesId - 31;
     const ang = idx * ((Math.PI * 2) / 3) + 0.4;
     pos = { x: Math.cos(ang) * 44, z: Math.sin(ang) * 44 };
@@ -2078,7 +2283,20 @@ function initFieldMonsters() {
   for (let id = 1; id <= 30; id++) {
     spawnFieldMonster(id, 12);
   }
+  NEW_WAVES.forEach((w, i) => { if (gameState.wavesUnlocked[i]) w.ids.forEach(id => spawnFieldMonster(id, 12)); });
+  for (const m of MONSTERS) if (m.hidden) spawnFieldMonster(m.id);
   checkAndSpawnLegendaries(true);
+}
+
+function checkNewWaves() {
+  NEW_WAVES.forEach((w, i) => {
+    if (gameState.wavesUnlocked[i] || gameState.playTime < w.min * 60) return;
+    gameState.wavesUnlocked[i] = true;
+    w.ids.forEach(id => { if (!fieldMonsters.some(fm => fm.speciesId === id)) spawnFieldMonster(id, 12); });
+    saveGame();
+    sfx.legendary();
+    showToast(`🎉 모험 ${w.min}분 달성! 새 몬스터 친구 6마리가 나타났어요!`);
+  });
 }
 
 function checkAndSpawnLegendaries(silent = false) {
@@ -3064,7 +3282,9 @@ function startBattle(fm) {
   gameState.screen = "battle";
   document.getElementById("fieldHud").classList.add("hidden");
   document.getElementById("battleUi").classList.remove("hidden");
-  document.getElementById("battleMsg").innerHTML = mon.legendary
+  document.getElementById("battleMsg").innerHTML = mon.hidden
+    ? `🔍 숨어 있던 히든 몬스터 <b>${mon.name}</b>${josa(mon.name, "을를")} 찾았다!`
+    : mon.legendary
     ? `✨ 전설 몬스터 <b>${mon.name}</b>${josa(mon.name, "이가")} 나타났다!`
     : `야생 <b>${mon.name}</b>${josa(mon.name, "이가")} 나타났다!`;
   refreshBattleUi();
@@ -3383,7 +3603,7 @@ function updateFieldHud() {
   }
   const b = getBiomeAt(gameState.player.x, gameState.player.z);
   document.getElementById("hudZoneName").textContent = b.name;
-  document.getElementById("hudDexCount").textContent = `📖 ${getTotalCaughtCount()}/33`;
+  document.getElementById("hudDexCount").textContent = `📖 ${getTotalCaughtCount()}/${MONSTERS.length}`;
   document.getElementById("villageHealBtn").classList.toggle("hidden", b.id !== "village");
 }
 
@@ -3407,23 +3627,27 @@ function openDexModal() {
   resetInput();
   const grid = document.getElementById("dexGrid");
   grid.innerHTML = "";
-  document.getElementById("dexModalTitle").textContent = `📖 몬스터 도감 (${getTotalCaughtCount()} / 33)`;
+  document.getElementById("dexModalTitle").textContent = `📖 몬스터 도감 (${getTotalCaughtCount()} / ${MONSTERS.length})`;
   document.getElementById("dexDetailBar").textContent = "잡은 몬스터 카드를 누르면 한 줄 소개를 볼 수 있어요!";
 
   for (const m of MONSTERS) {
     const caught = !!gameState.caught[m.id];
     const t = TYPES[m.type];
     const card = document.createElement("div");
-    card.className = `dex-card ${caught ? "caught" : "unknown"} ${m.legendary ? "legendary" : ""}`;
+    const out = isSpeciesOut(m.id);
+    const wv = waveOf(m.id);
+    card.className = `dex-card ${caught ? "caught" : "unknown"} ${m.legendary ? "legendary" : ""} ${m.hidden ? "hiddenmon" : ""}`;
     card.innerHTML = `
       <div class="dex-avatar" style="background:${t.hex}">${caught ? t.emoji : "?"}</div>
       <div class="dex-title">${caught ? `${m.id}. ${m.name}` : `${m.id}. ???`}</div>
-      <div class="dex-sub">${caught ? `${t.name}속성${m.legendary ? " ★전설" : ""}` : (m.legendary ? "전설의 실루엣" : `${t.name} 구역에 살아요`)}</div>
+      <div class="dex-sub">${caught ? `${t.name}속성${m.legendary ? " ★전설" : ""}${m.hidden ? " ✨히든" : ""}` : (m.hidden ? "✨ 숨은 몬스터" : m.legendary ? "전설의 실루엣" : !out ? `모험 ${NEW_WAVES[wv].min}분이 되면 나와요` : `${t.name} 구역에 살아요`)}</div>
     `;
     card.onclick = () => {
       sfx.tap();
       document.getElementById("dexDetailBar").textContent = caught
         ? `${t.emoji} [${m.name}] ${m.desc}`
+        : m.hidden ? `🔍 힌트: ${m.hint}`
+        : !out ? `모험을 ${NEW_WAVES[wv].min}분 하면 새 친구로 나타나요! (지금 ${Math.floor(gameState.playTime / 60)}분)`
         : `아직 못 잡았어요! ${m.legendary ? "일반 몬스터 10/20/30마리를 모으면 나타나요!" : `${t.name} 구역을 돌아다녀 봐요!`}`;
     };
     grid.appendChild(card);
@@ -3504,8 +3728,18 @@ function toggleMute() {
 // 엔딩 & 색종이
 const confetti = [];
 function checkEnding() {
-  if (getTotalCaughtCount() >= 33 && !gameState.endingShown) {
-    gameState.endingShown = true;
+  let firstSet = true;
+  for (let id = 1; id <= 33; id++) if (!gameState.caught[id]) firstSet = false;
+  const all = getTotalCaughtCount() >= MONSTERS.length;
+  const showFirst = firstSet && !gameState.endingShown;
+  const showFinal = all && !gameState.finalEndingShown;
+  if (showFirst || showFinal) {
+    gameState.endingShown = gameState.endingShown || firstSet;
+    gameState.finalEndingShown = gameState.finalEndingShown || all;
+    document.getElementById("endingTitle").textContent = showFinal ? "🏆 진짜 몬스터 마스터! 🎉" : "👑 몬스터 박사 탄생! 🎉";
+    document.getElementById("endingText").textContent = showFinal
+      ? `새 친구와 히든 몬스터까지 ${MONSTERS.length}마리를 전부 모았어요!`
+      : "우와! 전설 몬스터까지 33마리를 모았어요! 새 친구와 숨은 몬스터도 찾아봐요!";
     saveGame();
     sfx.fanfare();
     confetti.length = 0;
@@ -3557,6 +3791,9 @@ function selectStarter(id) {
   gameState.legendaryUnlocked = { 31: false, 32: false, 33: false };
   gameState.tutorialDone = false;
   gameState.endingShown = false;
+  gameState.finalEndingShown = false;
+  gameState.playTime = 0;
+  gameState.wavesUnlocked = {};
   saveGame();
   enterField();
 }
@@ -3612,6 +3849,7 @@ function drawMinimap() {
     const mx = cx + fm.x * scale;
     const my = cy + fm.z * scale;
     const m = MONSTER_MAP[fm.speciesId];
+    if (m.hidden) continue;
     if (m.legendary) {
       miniCtx.fillStyle = "#fff700";
       miniCtx.font = "bold 15px sans-serif";
@@ -3730,13 +3968,13 @@ function updateField(dt, time) {
       fm.dirAngle = Math.random() * Math.PI * 2;
     }
     const m = MONSTER_MAP[fm.speciesId];
-    const spd = m.legendary ? 1.2 : 2.2;
+    const spd = m.hidden ? 0.9 : m.legendary ? 1.2 : 2.2;
     fm.x += Math.cos(fm.dirAngle) * spd * dt;
     fm.z += Math.sin(fm.dirAngle) * spd * dt;
     fm.rotY = Math.atan2(Math.cos(fm.dirAngle), Math.sin(fm.dirAngle));
 
     // 자기 홈 주변 & 마을 밖 유지
-    if (Math.hypot(fm.x - fm.homeX, fm.z - fm.homeZ) > 9) {
+    if (Math.hypot(fm.x - fm.homeX, fm.z - fm.homeZ) > (m.hidden ? 2.5 : 9)) {
       fm.dirAngle = Math.atan2(fm.homeZ - fm.z, fm.homeX - fm.x);
     }
     if (Math.hypot(fm.x, fm.z) < VILLAGE_RADIUS + 2) {
@@ -3932,6 +4170,17 @@ function renderScene(time) {
       if (dist > 54) continue;
       if (!inView(fm.x, 1, fm.z, 2.5)) continue;
       const m = MONSTER_MAP[fm.speciesId];
+      if (m.hidden) {
+        const tw = 0.5 + 0.5 * Math.sin(time * 5 + fm.x);
+        if (dist > 9) {
+          drawShape("sphere", makeMat(IDENT, fm.x, 1.1 + Math.sin(time * 2) * 0.2, fm.z, 0, 0, 0, 0.35, 0.35, 0.35), [1, 0.95, 0.6], ZERO3, 0, 0.35 + tw * 0.5, 4);
+          continue;
+        }
+        for (let k = 0; k < 3; k++) {
+          const a = time * 2 + k * 2.09;
+          drawShape("sphere", makeMat(IDENT, fm.x + Math.cos(a) * 1.1, 1.0 + Math.sin(time * 3 + k) * 0.3, fm.z + Math.sin(a) * 1.1, 0, 0, 0, 0.18, 0.18, 0.18), [1, 0.95, 0.6], ZERO3, 0, 0.8, 4);
+        }
+      }
       const detail = dist < Q.nearDist ? 2 : (dist < Q.nearDist * 1.8 ? 1 : 0);
       drawMonster(m, fm.x, 0, fm.z, fm.rotY, time, m.legendary ? 1.35 : 0.95, false, detail);
     }
@@ -4018,13 +4267,20 @@ function updateConfetti(dt) {
   }
 }
 
+let lastPlaySave = 0;
 function loop(now) {
   trackPerf(now - lastTime);
+  const rawDt = Math.min(1, Math.max(0, (now - lastTime) / 1000));
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
   const time = now / 1000;
 
   resizeCanvases();
+  if (gameState.screen !== "title" && !hasOpenModal()) {
+    gameState.playTime += rawDt;
+    if (gameState.screen === "field") checkNewWaves();
+    if (gameState.playTime - lastPlaySave > 20) { lastPlaySave = gameState.playTime; saveGame(); }
+  }
   if (gameState.screen === "field") updateField(dt, time);
   else if (gameState.screen === "battle") updateBattle(dt);
   renderScene(time);
