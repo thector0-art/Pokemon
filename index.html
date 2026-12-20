@@ -2408,7 +2408,15 @@ const plainText = h => String(h).replace(/<span class="fr"><i>(\d+)<\/i><i>(\d+)
 let voices = [], speakTimer = 0; const keepU = [];
 const loadVoices = () => { if (canSpeak) voices = speechSynthesis.getVoices() || []; };
 if (canSpeak) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
-const pickVoice = lang => voices.find(v => v.lang.replace('_', '-') === lang) || voices.find(v => v.lang.slice(0, 2).toLowerCase() === lang.slice(0, 2));
+// 목소리 고르기: 언어가 정확히 맞는 것 → 구글 목소리(안드로이드에서 가장 자연스러움) → 기기 안에 있는 것 순서 (우주 점프맵과 같은 방식)
+const normLang = l => String(l || '').replace('_', '-').toLowerCase();
+function pickVoice(lang) {
+  const L = lang.toLowerCase(), pre = L.slice(0, 2);
+  const c = voices.filter(v => normLang(v.lang).slice(0, 2) === pre);
+  if (!c.length) return null;
+  const score = v => (normLang(v.lang) === L ? 8 : 0) + (/google/i.test(v.name) ? 4 : 0) + (/한국|korean|yuna|heami|sunhi/i.test(v.name) && pre === 'ko' ? 2 : 0) + (v.localService ? 1 : 0);
+  return c.slice().sort((a, b) => score(b) - score(a))[0];
+}
 let speakUnlocked = false;
 window.addEventListener('pointerdown', () => {
   if (!canSpeak || speakUnlocked) return; speakUnlocked = true;
@@ -2420,28 +2428,52 @@ const ko = h => plainText(h)
   .replace(/(\d)cm/g, '$1 센티미터').replace(/(\d)m\b/g, '$1 미터').replace(/%/g, ' 퍼센트').replace(/(\d)x/g, '$1 엑스').replace(/\bx\b/g, '엑스').replace(/°/g, '도')
   .replace(/ = (?!\?)/g, ' 은 ').replace(/\+/g, ' 더하기 ').replace(/ - /g, ' 빼기 ').replace(/×/g, ' 곱하기 ').replace(/÷/g, ' 나누기 ')
   .replace(/= \?/g, ' 는?').replace(/…/g, ' ').replace(/___/g, ' 빈칸 ').replace(/□/g, ' 빈칸 ').replace(/←/g, ' ');
-function speakQuiz(q, withChoices) {
-  if (!canSpeak || gameState.muted || !q) return;
-  const ss = speechSynthesis; clearTimeout(speakTimer); ss.cancel(); loadVoices();
-  const say = (t, lang, rate) => {
+// 한 문장씩 차례로 말한다: 앞 문장이 끝난 뒤에 다음 문장을 넣어야
+// 안드로이드에서 영어 목소리가 한국어 문장까지 읽어 '외국 사람' 말투가 되는 일이 없다
+let speakGen = 0;
+function speakList(items, guard) {
+  if (!canSpeak || gameState.muted || !items.length) return;
+  const ss = speechSynthesis, gen = ++speakGen; clearTimeout(speakTimer); ss.cancel(); loadVoices();
+  let i = 0;
+  const next = () => {
+    if (gen !== speakGen || i >= items.length || (guard && !guard())) return;
+    const [t, lang, rate] = items[i++];
     const u = new SpeechSynthesisUtterance(t), v = pickVoice(lang);
-    if (v) u.voice = v; u.lang = v ? v.lang : lang; u.rate = rate; u.volume = 1;
+    u.lang = lang; if (v) u.voice = v; u.rate = rate; u.pitch = 1; u.volume = 1;
+    let done = false;
+    const fin = () => { if (done) return; done = true; clearTimeout(speakTimer); if (gen === speakGen) speakTimer = setTimeout(next, 120); };
+    u.onend = fin; u.onerror = fin;
     keepU.push(u); if (keepU.length > 12) keepU.shift();
-    ss.speak(u);
-  };
-  speakTimer = setTimeout(() => {
-    if (quizState.q !== q || q.done) return;
     if (ss.paused) ss.resume();
-    if (q.en) say(q.en, 'en-US', 0.8);
-    say(ko(q.q), 'ko-KR', 0.95);
-    if (q.en) say(q.en, 'en-US', 0.8);
-    if (withChoices) {
-      const t = q.ch.map(c => ko(c).trim());
-      if (t.every(x => /[0-9A-Za-z가-힣]/.test(x))) say('보기는, ' + t.map((x, k) => (k + 1) + '번, ' + x).join(', '), 'ko-KR', 0.95);
-    }
-  }, 180);
+    ss.speak(u);
+    speakTimer = setTimeout(fin, 1500 + t.length * 260 / rate);   // onend가 오지 않는 기기 대비
+  };
+  speakTimer = setTimeout(next, 180);   // cancel 바로 뒤에 말하면 소리를 삼키는 브라우저가 있다
 }
-const stopSpeak = () => { if (canSpeak) { clearTimeout(speakTimer); speechSynthesis.cancel(); } };
+const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const isLatin = t => /[A-Za-z]/.test(t) && !/[가-힣]/.test(t);
+const JOSA = { 은: '은', 는: '은', 이: '이', 가: '이', 을: '을', 를: '을', 과: '과', 와: '과', 에: '에', 의: '의' };
+// 연우·린우 모두 똑같은 목소리·빠르기로 읽는다
+function speakQuiz(q, withChoices) {
+  if (!q) return;
+  const kid = readsAloud(), items = [];
+  let kq = q.q;
+  // 연우·린우: 한국어 문장 속 영어 낱말은 한국어 목소리로 읽지 않고 '이 영어 낱말'로 바꾼다 (영어는 영어 목소리로 따로 읽음)
+  if (kid && q.en) kq = kq.replace(new RegExp('[“"]?' + escRe(q.en) + '[”"]?(은|는|이|가|을|를|과|와|에|의)?', 'g'), (m, j) => '이 영어 낱말' + (JOSA[j] || ''));
+  if (q.en) items.push([q.en, 'en-US', 0.8]);
+  items.push([ko(kq), 'ko-KR', kid ? 0.9 : 0.95]);
+  if (q.en) items.push([q.en, 'en-US', 0.8]);
+  if (withChoices) {   // 보기도 읽어 준다 (영어 보기는 영어 목소리로)
+    const t = q.ch.map(c => ko(c).trim());
+    if (t.every(x => /[0-9A-Za-z가-힣]/.test(x))) {
+      if (!t.some(isLatin)) items.push(['보기는, ' + t.map((x, k) => (k + 1) + '번, ' + x).join(', '), 'ko-KR', 0.9]);
+      else { items.push(['보기는', 'ko-KR', 0.9]);
+      t.forEach((x, k) => { if (isLatin(x)) { items.push([(k + 1) + '번', 'ko-KR', 0.9]); items.push([x, 'en-US', 0.8]); } else items.push([(k + 1) + '번, ' + x, 'ko-KR', 0.9]); }); }
+    }
+  }
+  speakList(items, () => quizState.q === q && !q.done);
+}
+const stopSpeak = () => { if (canSpeak) { speakGen++; clearTimeout(speakTimer); speechSynthesis.cancel(); } };
 
 // ---- 잡기 퀴즈 화면 ----
 const quizState = { q: null, need: 1, solved: 0, lv: 'k7', onDone: null };
