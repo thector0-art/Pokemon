@@ -87,7 +87,7 @@
   /* 시작 화면 */
   #startScreen {
     z-index: 20;
-    background: linear-gradient(180deg, rgba(16, 42, 86, 0.55) 0%, rgba(16, 42, 86, 0.15) 45%, rgba(16, 42, 86, 0.72) 100%);
+    background: linear-gradient(180deg, rgba(16, 42, 86, 0.25) 0%, rgba(16, 42, 86, 0) 40%, rgba(16, 42, 86, 0.45) 100%);
     padding: 16px;
     align-items: center;
   }
@@ -180,6 +180,7 @@
 
   /* 필드 HUD */
   #fieldHud {
+    padding: 10px;
     z-index: 15;
   }
   .hud-top {
@@ -604,6 +605,110 @@
   .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.05; font-size: .8em; margin: 0 .1em; }
   .fr i { font-style: normal; padding: 0 .15em; }
   .fr i + i { border-top: .08em solid currentColor; }
+  .quiz-box { max-height: 94vh; overflow-y: auto; touch-action: pan-y; }
+
+  /* ---------- 확장판 ---------- */
+  .battle-center-msg { margin-bottom: auto; margin-top: 8px; }
+  #dexGrid, #teamGrid { grid-auto-rows: max-content; }
+  .save-desc { font-size: 14px; font-weight: 900; color: #2d6a4f; background: #e3f7ea; border-radius: 12px; padding: 2px 10px; margin-top: 2px; white-space: nowrap; }
+  .wallet { display: flex; gap: 6px; flex-wrap: wrap; }
+  .wallet b { background: #fff6da; color: #7a4b00; border-radius: 12px; padding: 2px 9px; font-size: 15px; }
+  .menu-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .btn-icon { min-width: 58px; min-height: 56px; padding: 4px 6px; font-size: 13px; flex-direction: column; gap: 0; border-width: 3px; border-radius: 18px; }
+  .btn-icon i { font-style: normal; font-size: 21px; line-height: 1.1; }
+  .moves-row { grid-template-columns: repeat(4, 1fr); }
+  .move-btn { flex-direction: column; gap: 0; }
+  .title-banner { word-break: keep-all; }
+  .move-btn small { font-size: 12px; font-weight: 800; }
+  .sig-ready { animation: pulseOrb .9s infinite ease-in-out; box-shadow: 0 0 0 4px #ffd166, 0 6px 0 rgba(0, 0, 0, .25); }
+  .utility-row .btn { flex: 1 1 120px; min-height: 58px; font-size: 18px; padding: 8px 10px; }
+  .mon-img { width: 92px; height: 92px; object-fit: contain; }
+  .dex-card.unknown .mon-img { opacity: .55; }
+  .dex-tag { font-size: 13px; font-weight: 900; color: #277da1; }
+  .dex-tag.good { color: #d1495b; }
+  .hearts { font-size: 13px; letter-spacing: -1px; white-space: nowrap; }
+  .nope { opacity: .4; }
+  .mon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+  .adv-box { max-width: 660px; text-align: center; }
+  .adv-box h2 { margin: 0; font-size: clamp(21px, 4.4vw, 28px); color: #1d3557; }
+  #advBody { overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+  #advBody h3 { margin: 12px 0 6px; font-size: 18px; color: #7b2cbf; text-align: left; }
+  .adv-talk { font-size: clamp(19px, 4vw, 25px); font-weight: 900; color: #1d3557; line-height: 1.45; margin: 8px 0; word-break: keep-all; }
+  .adv-talk em, .adv-row em { font-style: normal; color: #e76f51; }
+  .adv-p { font-size: 17px; font-weight: 700; color: #555; margin: 6px 0; word-break: keep-all; }
+  .adv-big { font-size: 26px; font-weight: 900; color: #e76f51; margin: 8px 0; }
+  .adv-list { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+  .adv-row { display: flex; gap: 10px; align-items: center; background: #eef6ff; border-radius: 16px; padding: 9px 12px; font-size: 16px; font-weight: 700; color: #333; word-break: keep-all; }
+  .adv-row i { font-style: normal; font-size: 26px; }
+  .adv-row b { color: #1d3557; margin-right: 4px; }
+  .badges { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .badge { background: #e2e8f0; color: #64748b; border-radius: 16px; padding: 8px 2px; font-size: 13px; font-weight: 800; }
+  .badge i { display: block; font-style: normal; font-size: 28px; filter: grayscale(1) opacity(.55); }
+  .badge.on { background: linear-gradient(#fff6cf, #ffe08a); color: #7a4b00; }
+  .badge.on i { filter: none; }
+  #sceneUi { position: fixed; inset: 0; z-index: 16; pointer-events: none; }
+  .scene-top { position: absolute; left: 10px; right: 10px; top: max(10px, env(safe-area-inset-top)); display: flex; align-items: center; gap: 10px; }
+  .scene-top .btn { min-height: 52px; font-size: 17px; padding: 6px 14px; flex: none; }
+  .scene-top .wallet { margin-left: auto; flex-wrap: nowrap; }
+  #sceneTitle { background: rgba(255, 255, 255, .92); border-radius: 18px; padding: 8px 16px; font-size: clamp(16px, 2.6vw, 22px); font-weight: 900; color: #1d3557; word-break: keep-all; }
+  #scenePanel { pointer-events: auto; position: absolute; right: 12px; top: 76px; bottom: 12px; width: 42%; max-width: 480px; background: rgba(255, 253, 247, .95); border: 5px solid #ffd166; border-radius: 26px; padding: 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; touch-action: pan-y; box-shadow: 0 10px 28px rgba(0, 0, 0, .3); }
+  #scenePanel .btn { min-height: 56px; font-size: 18px; padding: 8px 12px; flex: none; }
+  #roomToggle { position: absolute; left: 14px; bottom: 14px; }
+  .care-name { font-size: 24px; font-weight: 900; color: #1d3557; }
+  .care-name small { font-size: 17px; color: #e76f51; margin-left: 8px; }
+  .care-line { font-size: 16px; font-weight: 800; color: #444; }
+  .care-line small { color: #7b2cbf; }
+  .care-line .hearts { font-size: 18px; }
+  .care-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .evo-box { background: #f0eafa; border-radius: 18px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 800; color: #4a2c82; }
+  .evo-box.ok { background: linear-gradient(#fff6cf, #ffe9a8); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tabs button { border: 0; border-radius: 14px; padding: 10px 12px; font: 900 16px/1 inherit; font-family: inherit; background: #e2e8f0; color: #475569; cursor: pointer; }
+  .tabs button.on { background: #7b2cbf; color: #fff; }
+  .item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 9px; }
+  .item { border: 3px solid #d7dee8; border-radius: 18px; background: #fff; padding: 9px 4px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; font-family: inherit; color: #1d3557; }
+  .item i { font-style: normal; font-size: 32px; line-height: 1.1; }
+  .item b { font-size: 15px; }
+  .item span { font-size: 14px; font-weight: 800; color: #b45309; }
+  .item.own { border-color: #4ea8de; }
+  .item.on { border-color: #06d6a0; background: #e9fbf4; }
+  #toastBanner { width: max-content; word-break: keep-all; }
+  @media (max-aspect-ratio: 1/1) {
+    #scenePanel { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; max-width: none; height: 46%; }
+    #roomToggle { bottom: auto; top: 78px; }
+    #sceneUi:has(#scenePanel.hidden) #roomToggle { top: auto; bottom: 14px; }
+    .scene-top { flex-wrap: wrap; }
+  }
+  @media (max-width: 700px) {
+    .moves-row { grid-template-columns: 1fr 1fr; }
+    .badges { grid-template-columns: repeat(3, 1fr); }
+    .utility-row .btn { font-size: 16px; }
+    .status-pill { min-width: 0; }
+    .wallet b { font-size: 13px; padding: 2px 7px; }
+  }
+  /* 낮은 화면에서는 안내 글이 얼굴을 가리지 않게 발밑에 둔다 */
+  @media (max-height: 620px) and (min-width: 700px) {
+    #heroPickRow { display: flex; flex-wrap: nowrap; width: 100%; max-width: none; gap: 8px; }
+    #heroPickRow.hidden { display: none; }
+    #heroPickRow .pick-card { flex: 1 1 0; min-width: 0; padding: 6px 4px; }
+  }
+  @media (max-height: 620px) { .battle-center-msg { margin-top: auto; margin-bottom: 4px; padding: 6px 16px; font-size: 18px; } }
+  @media (max-height: 460px) {
+    .title-banner { padding: 4px 16px; }
+    .title-banner h1 { font-size: 22px; }
+    .battle-center-msg { font-size: 15px; padding: 5px 14px; }
+    .btn-icon { min-height: 46px; min-width: 52px; }
+    .btn-icon i { font-size: 17px; }
+    #minimapWrap { width: 92px; height: 92px; }
+    #joystickZone { width: 116px; height: 116px; }
+    .move-btn { min-height: 50px; }
+    .utility-row .btn { min-height: 44px; }
+    #battleUi { padding: 6px; }
+    .battle-actions { gap: 6px; }
+    #scenePanel { top: 66px; }
+    .modal-box { padding: 10px; gap: 6px; }
+    .qbtn { min-height: 52px; padding: 8px; }
+  }
 </style>
 </head>
 <body>
@@ -621,18 +726,22 @@
       <div class="pick-card siwoo" onclick="selectHero('siwoo')">
         <div class="big-name">😎 시우</div>
         <div class="sub-desc">든든한 큰형!</div>
+        <div class="save-desc" id="save_siwoo"></div>
       </div>
       <div class="pick-card jiwoo" onclick="selectHero('jiwoo')">
         <div class="big-name">🔭 지우</div>
         <div class="sub-desc">주황 헬멧 꼬마 탐험가!</div>
+        <div class="save-desc" id="save_jiwoo"></div>
       </div>
       <div class="pick-card yeonwoo" onclick="selectHero('yeonwoo')">
         <div class="big-name">🎒 연우</div>
         <div class="sub-desc">씩씩한 탐험대장!</div>
+        <div class="save-desc" id="save_yeonwoo"></div>
       </div>
       <div class="pick-card rinwoo" onclick="selectHero('rinwoo')">
         <div class="big-name">🎀 린우</div>
         <div class="sub-desc">귀여운 막내!</div>
+        <div class="save-desc" id="save_rinwoo"></div>
       </div>
     </div>
     <div id="starterPickRow" class="choice-row hidden">
@@ -653,6 +762,7 @@
       <button class="btn btn-green" onclick="continueSavedGame()">▶ 이어서 모험하기</button>
       <button class="btn btn-pink" onclick="askResetConfirm(1)">🔄 처음부터</button>
     </div>
+    <button id="titleBackBtn" class="btn btn-gray hidden" onclick="titleBack()">⬅ 다른 친구 고르기</button>
   </div>
 </div>
 
@@ -668,19 +778,19 @@
       <div class="hp-bar-bg"><div id="hudActiveHpBar" class="hp-bar-fill" style="width:100%"></div></div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
         <span id="hudZoneName" class="zone-badge">🏡 가운데 마을</span>
-        <span id="hudDexCount" style="font-size:14px;font-weight:900;color:#e76f51;">📖 1/33</span>
+        <span id="hudDexCount" style="font-size:14px;font-weight:900;color:#e76f51;">📖 1/66</span>
       </div>
+      <div class="wallet"></div>
     </div>
     <div class="hud-right">
       <div id="minimapWrap">
         <canvas id="minimapCanvas" width="124" height="124"></canvas>
       </div>
       <div class="menu-buttons">
-        <button class="btn btn-blue btn-icon" onclick="openTeamModal()">🐾 내 팀</button>
-        <button class="btn btn-gold btn-icon" onclick="openDexModal()">📖 도감</button>
-        <button id="musicBtn" class="btn btn-purple btn-icon" onclick="toggleMusic()">🎵 켬</button>
-        <button id="muteBtn" class="btn btn-purple btn-icon" onclick="toggleMute()">🔊</button>
-        <button class="btn btn-gray btn-icon" onclick="askResetConfirm(1)">🔄 처음</button>
+        <button class="btn btn-blue btn-icon" onclick="openTeamModal()"><i>🐾</i>내 팀</button>
+        <button class="btn btn-gold btn-icon" onclick="openDexModal()"><i>📖</i>도감</button>
+        <button class="btn btn-green btn-icon" onclick="openNote()"><i>📒</i>수첩</button>
+        <button class="btn btn-purple btn-icon" onclick="openSettings()"><i>⚙️</i>설정</button>
       </div>
     </div>
   </div>
@@ -689,7 +799,7 @@
       <div id="joystickKnob"></div>
       <div id="fingerGuide">👆 여기를 밀어서 걸어요!</div>
     </div>
-    <button id="villageHealBtn" class="btn btn-pink heal-hint hidden" onclick="healAtVillage()">💖 마을 치료하기</button>
+    <button id="spotBtn" class="btn btn-pink heal-hint hidden" onclick="doSpot()"></button>
   </div>
 </div>
 
@@ -719,10 +829,12 @@
       <button id="moveBtn0" class="btn btn-blue move-btn" onclick="useBattleMove(0)"></button>
       <button id="moveBtn1" class="btn btn-green move-btn" onclick="useBattleMove(1)"></button>
       <button id="moveBtn2" class="btn btn-pink move-btn" onclick="useBattleMove(2)"></button>
+      <button id="moveBtn3" class="btn btn-purple move-btn" onclick="useBattleMove(3)"></button>
     </div>
     <div class="utility-row">
       <button id="throwOrbBtn" class="btn btn-gold" onclick="throwStarOrb()">⭐ 별구슬 던지기</button>
       <button id="finishWinBtn" class="btn btn-green hidden" onclick="finishZeroHpWin()">🏆 승리하고 끝내기</button>
+      <button id="swapBtn" class="btn btn-blue" onclick="openTeamModal()">🔁 바꾸기</button>
       <button id="fleeBtn" class="btn btn-gray" onclick="fleeBattle()">🏃 도망가기</button>
     </div>
   </div>
@@ -746,10 +858,30 @@
 <div id="teamModal" class="modal-backdrop hidden">
   <div class="modal-box">
     <div class="modal-header">
-      <h2>🐾 내 몬스터 팀 (함께 싸울 친구 고르기)</h2>
+      <h2 id="teamTitle">🐾 내 몬스터</h2>
       <button class="btn btn-pink" onclick="closeModals()">닫기 ✖</button>
     </div>
     <div id="teamGrid" class="modal-scroll"></div>
+  </div>
+</div>
+
+<!-- 돌보기·가게·내 방·진화 화면 -->
+<div id="sceneUi" class="hidden">
+  <div class="scene-top">
+    <button id="sceneClose" class="btn btn-gray" onclick="closeScene()">⬅ 나가기</button>
+    <div id="sceneTitle"></div>
+    <div class="wallet"></div>
+  </div>
+  <button id="roomToggle" class="btn btn-gold hidden" onclick="toggleRoomPanel()"></button>
+  <div id="scenePanel"></div>
+</div>
+
+<!-- 이야기·수첩·설정 창 -->
+<div id="advModal" class="modal-backdrop hidden">
+  <div class="modal-box adv-box">
+    <h2 id="advTitle"></h2>
+    <div id="advBody"></div>
+    <div id="advBtns" class="confirm-actions"></div>
   </div>
 </div>
 
@@ -990,7 +1122,11 @@ function initWebGL() {
   `;
   // uMode: 0 보통, 1 물결, 2 하늘, 3 부드러운 바닥 원(그림자/구역), 4 빛나는 효과(가산)
   const fsSrc = `
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
     precision mediump float;
+    #endif
     varying vec3 vNorm;
     varying vec3 vWorldPos;
     varying vec3 vLocal;
@@ -1006,11 +1142,21 @@ function initWebGL() {
     uniform float uAlpha;
     uniform float uMode;
     uniform float uTime;
+    uniform vec3 uSun;
+    uniform vec3 uAmb;
+    uniform float uNight;
     void main() {
       if (uMode > 1.5 && uMode < 2.5) {
         vec3 dir = normalize(vWorldPos - uCamPos);
         float t = clamp(dir.y * 1.7, 0.0, 1.0);
-        gl_FragColor = vec4(mix(uFogColor, uSkyTop, pow(t, 0.65)), 1.0);
+        vec3 sky = mix(uFogColor, uSkyTop, pow(t, 0.65));
+        if (uNight > 0.02) {
+          vec3 cell = floor(dir * 70.0);
+          float h = fract(sin(dot(cell, vec3(12.98, 78.23, 37.71))) * 43758.55);
+          float d = length(fract(dir * 70.0) - 0.5);
+          sky += step(0.985, h) * smoothstep(0.42, 0.05, d) * uNight * (0.6 + 0.4 * sin(uTime * 2.0 + h * 900.0));
+        }
+        gl_FragColor = vec4(sky, 1.0);
         return;
       }
       vec3 N = normalize(vNorm);
@@ -1033,8 +1179,12 @@ function initWebGL() {
         float wrap = max((ndl + 0.35) / 1.35, 0.0);
         float hemi = N.y * 0.5 + 0.5;
         vec3 ambient = mix(vec3(0.44, 0.40, 0.50), vec3(0.80, 0.86, 0.97), hemi);
-        vec3 sun = vec3(1.0, 0.95, 0.86);
-        col = base * (ambient * 0.62 + sun * wrap * 0.6);
+        vec3 sun = vec3(1.0, 0.95, 0.86) * uSun;
+        // 바닥은 밋밋하지 않게 은은한 얼룩을 넣는다
+        if (N.y > 0.99 && vWorldPos.y < 0.09) {
+          base *= 1.0 + 0.055 * sin(vWorldPos.x * 0.7 + 1.3 * sin(vWorldPos.z * 0.5)) * sin(vWorldPos.z * 0.8 + 1.7 * sin(vWorldPos.x * 0.4));
+        }
+        col = base * (ambient * uAmb * 0.62 + sun * wrap * 0.6 + uAmb * 0.36 * (1.0 - hemi) * max(dot(N, V), 0.0));
         if (uMode < 2.5) {
           vec3 H = normalize(L + V);
           float spec = pow(max(dot(N, H), 0.0), 8.0 + uShine * 72.0) * uShine;
@@ -1073,7 +1223,7 @@ function initWebGL() {
   gl.enableVertexAttribArray(aNorm);
 
   ["uMVP", "uModel", "uNormalMat", "uColor", "uEmissive", "uLightDir", "uCamPos", "uFogColor", "uSkyTop",
-    "uFogNear", "uFogFar", "uShine", "uAlpha", "uMode", "uTime"]
+    "uFogNear", "uFogFar", "uShine", "uAlpha", "uMode", "uTime", "uSun", "uAmb", "uNight"]
     .forEach(n => { uLoc[n] = gl.getUniformLocation(prog, n); });
 
   buildAllMeshes();
@@ -1629,6 +1779,22 @@ const SONGS = {
     chords: "Cm Ab Bb G Cm Ab Bb G",
     mel: "C5 - - G4 C5 - D#5 - | G#5 - - - G5 F5 D#5 - | F5 - - D5 F5 - A#5 - | B4 - D5 - G5 - - - | C6 - A#5 - G5 - D#5 - | F5 - G#5 - C6 - - - | D6 - C6 - A#5 - F5 - | G5 - - - B5 - D6 -",
     drum: "k.skk.skk.skkkss" },
+  cave: { name: "수정 동굴의 메아리", bpm: 92, bar: 8, lead: "sine", arp: "triangle", style: "pad",
+    chords: "Am F Dm E Am F G E",
+    mel: "E5 - - C5 A4 - - . | F5 - - C5 A4 - - . | D5 - F5 - A5 - - - | G#5 - - E5 B4 - . . | C5 - E5 - A5 - G5 - | F5 - - - C5 - - . | D5 - B4 - G4 - B4 D5 | E5 - - - - - . .",
+    drum: "....h.......h..." },
+  sea: { name: "물고기들의 춤", bpm: 104, bar: 8, lead: "triangle", arp: "sine", style: "pad",
+    chords: "C Am F G C Em F G",
+    mel: "G5 - E5 - C5 - E5 G5 | A5 - - - E5 - . . | F5 - A5 - C6 - A5 - | G5 - - - D5 - . . | E5 - G5 - C6 - B5 A5 | G5 - - E5 B4 - . . | A5 - F5 - C5 - F5 A5 | G5 - - - - - . .",
+    drum: "....h...s...h..." },
+  sky: { name: "하늘섬 산책", bpm: 126, bar: 8, lead: "square", arp: "triangle", style: "bounce",
+    chords: "D A G A D F#m G A",
+    mel: "A5 - F#5 - D5 - F#5 A5 | C#6 - A5 - E5 - . . | B5 - D6 - B5 - G5 - | A5 - - - E5 - . . | F#5 - A5 - D6 - C#6 B5 | A5 - F#5 - C#5 - . . | B5 - A5 - G5 - E5 - | E5 - C#5 - A4 - . .",
+    drum: "k.h.s.h.k.h.s.h." },
+  gym: { name: "관장의 도전장", bpm: 150, bar: 8, lead: "square", arp: "sawtooth", style: "drive",
+    chords: "Dm Bb C A Dm Bb C A",
+    mel: "D5 - F5 - A5 - D6 - | C6 - A#5 - F5 - D5 - | E5 - G5 - C6 - G5 - | C#6 - A5 - E5 - . . | D6 . D6 . C6 . A5 . | A#5 - A5 - F5 - D5 - | G5 - E5 - C5 - E5 G5 | A5 - - - C#6 - E6 -",
+    drum: "k.skk.skk.skkkss" },
   ending: { name: "모두 모았다!", bpm: 112, bar: 8, lead: "square", arp: "triangle", style: "bounce",
     chords: "C F G C Am F G C",
     mel: "C5 - E5 - G5 - C6 - | A5 - - F5 - - C6 - | B5 - G5 - D5 - G5 - | C6 - - - - - . . | E6 - D6 - C6 - A5 - | F5 - A5 - C6 - F6 - | D6 - - B5 - - G5 - | C6 - - - - - . .",
@@ -1659,7 +1825,7 @@ for (const k in SONGS) {
 const SONG_INST = {
   title: ["brass", "pulse"], village: ["flute", "bell"], grass: ["pulse", "flute"], fire: ["brass", "organ"],
   electric: ["pulse", "bell"], fairy: ["bell", "flute"], dino: ["organ", "brass"], water: ["flute", "bell"],
-  battle: ["brass", "pulse"], legend: ["brass", "strings"], ending: ["brass", "bell"]
+  battle: ["brass", "pulse"], legend: ["brass", "strings"], ending: ["brass", "bell"], cave: ["bell", "strings"], sea: ["flute", "bell"], sky: ["pulse", "flute"], gym: ["brass", "organ"]
 };
 const INST = {
   brass: { w: ["sawtooth", "sawtooth"], det: 9, cut: 2600, cutStart: 700, a: 0.03, vol: 0.05, vib: true },
@@ -1880,8 +2046,10 @@ function pickMusic() {
   const em = document.getElementById("endingModal");
   if (em && !em.classList.contains("hidden")) return "ending";
   if (gameState.screen === "title") return "title";
+  if (SCENES.includes(gameState.screen)) return gameState.screen === "evo" ? "ending" : gameState.screen === "shop" ? "fairy" : "village";
   if (gameState.screen === "battle") {
     const e = MONSTER_MAP[battle.enemyId];
+    if (battle.gym) return battle.gym.champ ? "legend" : "gym";
     return e && e.legendary ? "legend" : "battle";
   }
   const b = getBiomeAt(gameState.player.x, gameState.player.z);
@@ -1944,8 +2112,6 @@ function updateMusic(nowSec) {
 }
 function toggleMusic() {
   gameState.musicOff = !gameState.musicOff;
-  const b = document.getElementById("musicBtn");
-  if (b) b.textContent = gameState.musicOff ? "🎵 끔" : "🎵 켬";
   saveGame();
 }
 ["catchSuccess", "levelUp", "legendary", "fanfare", "heal"].forEach(k => {
@@ -2408,7 +2574,15 @@ const plainText = h => String(h).replace(/<span class="fr"><i>(\d+)<\/i><i>(\d+)
 let voices = [], speakTimer = 0; const keepU = [];
 const loadVoices = () => { if (canSpeak) voices = speechSynthesis.getVoices() || []; };
 if (canSpeak) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
-const pickVoice = lang => voices.find(v => v.lang.replace('_', '-') === lang) || voices.find(v => v.lang.slice(0, 2).toLowerCase() === lang.slice(0, 2));
+// 목소리 고르기: 언어가 정확히 맞는 것 → 구글 목소리(안드로이드에서 가장 자연스러움) → 기기 안에 있는 것 순서 (우주 점프맵과 같은 방식)
+const normLang = l => String(l || '').replace('_', '-').toLowerCase();
+function pickVoice(lang) {
+  const L = lang.toLowerCase(), pre = L.slice(0, 2);
+  const c = voices.filter(v => normLang(v.lang).slice(0, 2) === pre);
+  if (!c.length) return null;
+  const score = v => (normLang(v.lang) === L ? 8 : 0) + (/google/i.test(v.name) ? 4 : 0) + (/한국|korean|yuna|heami|sunhi/i.test(v.name) && pre === 'ko' ? 2 : 0) + (v.localService ? 1 : 0);
+  return c.slice().sort((a, b) => score(b) - score(a))[0];
+}
 let speakUnlocked = false;
 window.addEventListener('pointerdown', () => {
   if (!canSpeak || speakUnlocked) return; speakUnlocked = true;
@@ -2420,31 +2594,55 @@ const ko = h => plainText(h)
   .replace(/(\d)cm/g, '$1 센티미터').replace(/(\d)m\b/g, '$1 미터').replace(/%/g, ' 퍼센트').replace(/(\d)x/g, '$1 엑스').replace(/\bx\b/g, '엑스').replace(/°/g, '도')
   .replace(/ = (?!\?)/g, ' 은 ').replace(/\+/g, ' 더하기 ').replace(/ - /g, ' 빼기 ').replace(/×/g, ' 곱하기 ').replace(/÷/g, ' 나누기 ')
   .replace(/= \?/g, ' 는?').replace(/…/g, ' ').replace(/___/g, ' 빈칸 ').replace(/□/g, ' 빈칸 ').replace(/←/g, ' ');
-function speakQuiz(q, withChoices) {
-  if (!canSpeak || gameState.muted || !q) return;
-  const ss = speechSynthesis; clearTimeout(speakTimer); ss.cancel(); loadVoices();
-  const say = (t, lang, rate) => {
+// 한 문장씩 차례로 말한다: 앞 문장이 끝난 뒤에 다음 문장을 넣어야
+// 안드로이드에서 영어 목소리가 한국어 문장까지 읽어 '외국 사람' 말투가 되는 일이 없다
+let speakGen = 0;
+function speakList(items, guard) {
+  if (!canSpeak || gameState.muted || !items.length) return;
+  const ss = speechSynthesis, gen = ++speakGen; clearTimeout(speakTimer); ss.cancel(); loadVoices();
+  let i = 0;
+  const next = () => {
+    if (gen !== speakGen || i >= items.length || (guard && !guard())) return;
+    const [t, lang, rate] = items[i++];
     const u = new SpeechSynthesisUtterance(t), v = pickVoice(lang);
-    if (v) u.voice = v; u.lang = v ? v.lang : lang; u.rate = rate; u.volume = 1;
+    u.lang = lang; if (v) u.voice = v; u.rate = rate; u.pitch = 1; u.volume = 1;
+    let done = false;
+    const fin = () => { if (done) return; done = true; clearTimeout(speakTimer); if (gen === speakGen) speakTimer = setTimeout(next, 120); };
+    u.onend = fin; u.onerror = fin;
     keepU.push(u); if (keepU.length > 12) keepU.shift();
-    ss.speak(u);
-  };
-  speakTimer = setTimeout(() => {
-    if (quizState.q !== q || q.done) return;
     if (ss.paused) ss.resume();
-    if (q.en) say(q.en, 'en-US', 0.8);
-    say(ko(q.q), 'ko-KR', 0.95);
-    if (q.en) say(q.en, 'en-US', 0.8);
-    if (withChoices) {
-      const t = q.ch.map(c => ko(c).trim());
-      if (t.every(x => /[0-9A-Za-z가-힣]/.test(x))) say('보기는, ' + t.map((x, k) => (k + 1) + '번, ' + x).join(', '), 'ko-KR', 0.95);
-    }
-  }, 180);
+    ss.speak(u);
+    speakTimer = setTimeout(fin, 1500 + t.length * 260 / rate);   // onend가 오지 않는 기기 대비
+  };
+  speakTimer = setTimeout(next, 180);   // cancel 바로 뒤에 말하면 소리를 삼키는 브라우저가 있다
 }
-const stopSpeak = () => { if (canSpeak) { clearTimeout(speakTimer); speechSynthesis.cancel(); } };
+const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const isLatin = t => /[A-Za-z]/.test(t) && !/[가-힣]/.test(t);
+const JOSA = { 은: '은', 는: '은', 이: '이', 가: '이', 을: '을', 를: '을', 과: '과', 와: '과', 에: '에', 의: '의' };
+// 연우·린우 모두 똑같은 목소리·빠르기로 읽는다
+function speakQuiz(q, withChoices) {
+  if (!q) return;
+  const kid = readsAloud(), items = [];
+  let kq = q.q;
+  // 연우·린우: 한국어 문장 속 영어 낱말은 한국어 목소리로 읽지 않고 '이 영어 낱말'로 바꾼다 (영어는 영어 목소리로 따로 읽음)
+  if (kid && q.en) kq = kq.replace(new RegExp('[“"]?' + escRe(q.en) + '[”"]?(은|는|이|가|을|를|과|와|에|의)?', 'g'), (m, j) => '이 영어 낱말' + (JOSA[j] || ''));
+  if (q.en) items.push([q.en, 'en-US', 0.8]);
+  items.push([ko(kq), 'ko-KR', kid ? 0.9 : 0.95]);
+  if (q.en) items.push([q.en, 'en-US', 0.8]);
+  if (withChoices) {   // 보기도 읽어 준다 (영어 보기는 영어 목소리로)
+    const t = q.ch.map(c => ko(c).trim());
+    if (t.every(x => /[0-9A-Za-z가-힣]/.test(x))) {
+      if (!t.some(isLatin)) items.push(['보기는, ' + t.map((x, k) => (k + 1) + '번, ' + x).join(', '), 'ko-KR', 0.9]);
+      else { items.push(['보기는', 'ko-KR', 0.9]);
+      t.forEach((x, k) => { if (isLatin(x)) { items.push([(k + 1) + '번', 'ko-KR', 0.9]); items.push([x, 'en-US', 0.8]); } else items.push([(k + 1) + '번, ' + x, 'ko-KR', 0.9]); }); }
+    }
+  }
+  speakList(items, () => quizState.q === q && !q.done);
+}
+const stopSpeak = () => { if (canSpeak) { speakGen++; clearTimeout(speakTimer); speechSynthesis.cancel(); } };
 
 // ---- 잡기 퀴즈 화면 ----
-const quizState = { q: null, need: 1, solved: 0, lv: 'k7', onDone: null };
+const quizState = { q: null, need: 1, solved: 0, miss: 0, lv: 'k7', onDone: null };
 const readsAloud = () => gameState.hero !== 'siwoo';
 function quizMusicDown(on) {
   if (!audioCtx || !music.master) return;
@@ -2456,6 +2654,7 @@ function openCatchQuiz(legendary, onDone) {
   quizState.lv = legendary ? LV_UP[base] : base;
   quizState.need = legendary ? 2 : 1;
   quizState.solved = 0;
+  quizState.miss = 0;
   quizState.onDone = onDone;
   document.getElementById('quizModal').classList.remove('hidden');
   quizMusicDown(true);
@@ -2466,7 +2665,7 @@ function showQuizQuestion() {
   q.tries = 0; q.done = false; quizState.q = q;
   const leg = quizState.need > 1;
   document.getElementById('quizHead').textContent = `${leg ? '🌟 전설 퀴즈' : '📚 잡기 퀴즈'} · ${SUBJ_NAME[q.subj]} · ${LV_NAME[q.lv]}`;
-  document.getElementById('quizStep').textContent = leg ? `${quizState.solved + 1} / ${quizState.need} 번째 문제` : '맞히면 별구슬이 꼭 잡아요!';
+  document.getElementById('quizStep').textContent = leg ? `${quizState.solved + 1} / ${quizState.need} 번째 문제` : '맞히면 꼭 잡고 💎 진화석도 많이 받아요!';
   document.getElementById('quizQ').innerHTML = q.q;
   document.getElementById('quizPic').textContent = q.pic;
   document.getElementById('quizMsg').textContent = '';
@@ -2492,7 +2691,7 @@ function answerCatchQuiz(btn, val) {
     document.getElementById('quizMsg').textContent = last ? pickOne(['정답! 🎉 별구슬이 반짝반짝!', '딩동댕! 최고예요! 👍', '맞았어요! 🌟']) : '정답! 🎉 한 문제 더!';
     setTimeout(() => { if (quizState.q !== q) return; if (last) finishCatchQuiz(true); else showQuizQuestion(); }, 1000);
   } else {
-    q.tries++; btn.classList.add('no'); sfx.catchFail();
+    q.tries++; quizState.miss++; btn.classList.add('no'); sfx.catchFail();
     document.getElementById('quizMsg').textContent = pickOne(['다시 생각해 봐요! 🤔', '아깝다! 한 번 더! 💪', '천천히 다시 풀어 봐요 🙂']);
   }
 }
@@ -2500,13 +2699,14 @@ function finishCatchQuiz(passed) {
   quizState.q = null; stopSpeak(); quizMusicDown(false);
   document.getElementById('quizModal').classList.add('hidden');
   const cb = quizState.onDone; quizState.onDone = null;
-  if (cb) cb(passed);
+  if (cb) cb(passed, quizState.miss);
 }
 function quizSayAgain() { sfx.tap(); speakQuiz(quizState.q, true); }
 function quizLater() { sfx.tap(); finishCatchQuiz(false); }
 
 function quizRightSound() { playTone(660, 0.12, "triangle", 0.15); playTone(880, 0.22, "triangle", 0.16, null, 0.1); playTone(1175, 0.3, "triangle", 0.16, null, 0.22); }
-return { openCatchQuiz, quizSayAgain, quizLater, makeQuiz, ko, quizState, answerCatchQuiz, LV_UP, HERO_LV, ALL_BANK };
+const speakKo = t => { const x = ko(t).replace(/[^\w가-힣 .,!?]/g, ' ').trim(); if (x) speakList([[x, 'ko-KR', 0.9]]); };
+return { speakKo, stopSpeak, openCatchQuiz, quizSayAgain, quizLater, makeQuiz, ko, quizState, answerCatchQuiz, LV_UP, HERO_LV, ALL_BANK };
 })();
 function quizSayAgain() { QUIZ.quizSayAgain(); }
 function quizLater() { QUIZ.quizLater(); }
@@ -2621,7 +2821,7 @@ const MONSTERS = [
   // 새 친구 1무리 (34~39): 모험 8분
   { id: 34, name: "숯불다람쥐", type: "fire", desc: "볼 주머니에 따끈한 숯불 도토리를 숨겨요!", col: [0.92, 0.44, 0.22], acc: [1, 0.80, 0.30], body: "sphere", bs: [0.60, 0.66, 0.60], hs: 0, legs: 2, ears: "round", tail: "fluffy" },
   { id: 35, name: "물총오징어", type: "water", desc: "물총을 쏘며 친구들과 신나게 물놀이해요!", col: [0.98, 0.62, 0.72], acc: [0.40, 0.80, 1], body: "tall", bs: [0.56, 0.86, 0.56], hs: 0, legs: 0, fins: "side", tail: "fin" },
-  { id: 36, name: "도토리곰", type: "grass", desc: "머리에 새싹 모자를 쓴 꼬마 곰이에요!", col: [0.62, 0.44, 0.26], acc: [0.36, 0.72, 0.30], body: "sphere", bs: [0.70, 0.74, 0.70], hs: 0.50, legs: 2, ears: "bear", leaf: "sprout" },
+  { id: 36, name: "새싹곰돌이", type: "grass", desc: "머리에 새싹 모자를 쓴 꼬마 곰이에요!", col: [0.62, 0.44, 0.26], acc: [0.36, 0.72, 0.30], body: "sphere", bs: [0.70, 0.74, 0.70], hs: 0.50, legs: 2, ears: "bear", leaf: "sprout" },
   { id: 37, name: "찌릿햄찌", type: "electric", desc: "볼주머니에 번개를 모아 반짝반짝 빛나요!", col: [1, 0.86, 0.36], acc: [1, 0.55, 0.20], body: "sphere", bs: [0.60, 0.60, 0.60], hs: 0, legs: 2, ears: "round", tail: "bolt" },
   { id: 38, name: "아기뿔룡", type: "dino", desc: "작은 뿔로 친구를 번쩍 들어 올려요!", col: [0.50, 0.72, 0.56], acc: [1, 0.92, 0.70], body: "wide", bs: [0.64, 0.56, 0.90], hs: 0.48, legs: 4, horns: "two", spikes: "head", tail: "dino" },
   { id: 39, name: "꽃잎다람이", type: "fairy", desc: "꽃잎 꼬리로 바람을 살랑살랑 일으켜요!", col: [1, 0.74, 0.84], acc: [0.60, 0.90, 0.50], body: "sphere", bs: [0.60, 0.64, 0.60], hs: 0, legs: 2, ears: "cat", tail: "fluffy", leaf: "flower" },
@@ -2688,7 +2888,9 @@ const gameState = {
   finalEndingShown: false,
   playTime: 0,
   wavesUnlocked: {},
-  battleCount: 0
+  battleCount: 0,
+  zone: "world", // 'world', 'cave', 'sea', 'sky'
+  adv: null // 확장판 저장 내용 (adventure.js)
 };
 
 function calcStats(monId, level) {
@@ -2698,55 +2900,8 @@ function calcStats(monId, level) {
   return { maxHp, atk: 10 + (level - 1) * 2 + (m && m.legendary ? 4 : 0) };
 }
 
-function saveGame() {
-  try {
-    const payload = {
-      hero: gameState.hero,
-      muted: gameState.muted,
-      musicOff: gameState.musicOff,
-      caught: gameState.caught,
-      activeId: gameState.activeId,
-      legendaryUnlocked: gameState.legendaryUnlocked,
-      tutorialDone: gameState.tutorialDone,
-      endingShown: gameState.endingShown,
-      finalEndingShown: gameState.finalEndingShown,
-      playTime: Math.floor(gameState.playTime),
-      wavesUnlocked: gameState.wavesUnlocked,
-      battleCount: gameState.battleCount
-    };
-    localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
-  } catch (e) {}
-}
 
-function loadGame() {
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return false;
-    const data = JSON.parse(raw);
-    if (!data || !data.caught || Object.keys(data.caught).length === 0) return false;
-    gameState.hero = typeof data.hero === "string" && Object.prototype.hasOwnProperty.call(HEROES, data.hero)
-      ? data.hero : "jiwoo";
-    gameState.muted = !!data.muted;
-    gameState.musicOff = !!data.musicOff;
-    gameState.caught = data.caught;
-    gameState.activeId = data.activeId && data.caught[data.activeId]
-      ? data.activeId : Number(Object.keys(data.caught)[0]);
-    gameState.legendaryUnlocked = data.legendaryUnlocked || { 31: false, 32: false, 33: false };
-    gameState.tutorialDone = !!data.tutorialDone;
-    gameState.finalEndingShown = !!data.finalEndingShown;
-    gameState.playTime = Math.max(0, Number(data.playTime) || 0);
-    gameState.battleCount = Math.max(0, Number(data.battleCount) || 0);
-    gameState.wavesUnlocked = data.wavesUnlocked && typeof data.wavesUnlocked === "object" ? data.wavesUnlocked : {};
-    gameState.endingShown = !!data.endingShown;
-    return true;
-  } catch (e) {
-    return false;
-  }
-}
 
-function clearSavedGame() {
-  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-}
 
 function getNormalCaughtCount() {
   let c = 0;
@@ -2775,6 +2930,7 @@ function seededRand(seed) {
 }
 
 function getBiomeAt(x, z) {
+  if (inZone()) return inZone();
   if (Math.hypot(x, z) < VILLAGE_RADIUS) return { id: "village", name: "🏡 가운데 마을" };
   const ang = Math.atan2(z, x);
   for (const b of BIOMES) {
@@ -2785,6 +2941,7 @@ function getBiomeAt(x, z) {
 
 function buildWorldProps() {
   worldProps.length = 0;
+  if (inZone()) { buildZoneProps(inZone()); return; }
   const rnd = seededRand(20261217);
   // 가운데 마을 치료소
   worldProps.push({ kind: "healHouse", x: 0, z: -5, r: 2.8, solid: true });
@@ -2797,7 +2954,7 @@ function buildWorldProps() {
     if (b.id === "dino") {
       worldProps.push({ kind: "boneArch", x: Math.cos(mid) * 44, z: Math.sin(mid) * 44, r: 2.4, rot: mid, solid: true });
     }
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 24; i++) {
       const dist = 16 + rnd() * 51;
       const a = b.a0 + 0.08 + rnd() * (b.a1 - b.a0 - 0.16);
       const x = Math.cos(a) * dist;
@@ -2826,6 +2983,7 @@ function buildWorldProps() {
       worldProps.push({ kind, x, z, r, solid, scale: 0.8 + rnd() * 0.6, rot: rnd() * 6.28, colIdx: i % 3 });
     }
   }
+  addAdvProps();
 }
 
 function randomPosInBiome(biomeId, minDistFromPlayer = 12) {
@@ -2845,9 +3003,11 @@ function randomPosInBiome(biomeId, minDistFromPlayer = 12) {
 
 function spawnFieldMonster(speciesId, minDist = 10) {
   const m = MONSTER_MAP[speciesId];
-  if (!m) return;
+  if (!m || (m.zone || "world") !== gameState.zone) return;
   let pos;
-  if (m.hidden) {
+  if (m.zone) {
+    pos = m.legendary ? { x: 0, z: m.zone === "sky" ? -25 : -20 } : randomFieldPos();
+  } else if (m.hidden) {
     pos = { x: Math.cos(m.spot[0]) * m.spot[1], z: Math.sin(m.spot[0]) * m.spot[1] };
   } else if (m.legendary) {
     const idx = speciesId - 31;
@@ -2859,6 +3019,9 @@ function spawnFieldMonster(speciesId, minDist = 10) {
   fieldMonsters.push({
     uid: Math.random().toString(36).slice(2),
     speciesId,
+    // 가끔 색다른 색의 몬스터나, 배지를 모은 뒤에는 이미 진화한 몬스터가 나온다
+    sh: !m.legendary && !m.hidden && Math.random() < 0.05,
+    st: !m.legendary && !m.hidden && badgeCount() >= 2 && Math.random() < 0.15 ? 1 : 0,
     biomeId: m.type,
     x: pos.x,
     z: pos.z,
@@ -2874,6 +3037,10 @@ function spawnFieldMonster(speciesId, minDist = 10) {
 function initFieldMonsters() {
   fieldMonsters.length = 0;
   respawnQueue.length = 0;
+  if (inZone()) {
+    for (const m of MONSTERS) if (m.zone === gameState.zone) for (let i = 0; i < (m.legendary ? 1 : 2); i++) spawnFieldMonster(m.id, 0);
+    return;
+  }
   // 일반 30종 전부 각 구역에 1마리씩 스폰 (누락 절대 없음!)
   for (let id = 1; id <= 30; id++) {
     spawnFieldMonster(id, 12);
@@ -2954,7 +3121,7 @@ function drawSmile(parent, x, y, z, s, col = MOUTH) {
   drawShape("smile", makeMat(parent, x, y, z, Math.PI / 2, 0, 0, s, s, s), col, ZERO3, 0.4);
 }
 
-function drawHero(heroType, x, y, z, rotY, walkPhase, scale = 1) {
+function drawHero(heroType, x, y, z, rotY, walkPhase, scale = 1, wear = null) {
   const heroInfo = HEROES[heroType] || HEROES.jiwoo;
   const totalScale = scale * heroInfo.scale;
   const prevLow = lowDetail;
@@ -3100,7 +3267,8 @@ function drawHero(heroType, x, y, z, rotY, walkPhase, scale = 1) {
     for (const [cx, cy, cz] of curls) {
       drawShape("sphere", makeMat(headM, cx, cy, cz, 0, 0, 0, 0.13, 0.13, 0.12), curlCol, ZERO3, 0.3);
     }
-    // 주황 탐험 헬멧 + 하늘색 고글
+    // 주황 탐험 헬멧 + 하늘색 고글 (다른 모자를 쓰면 벗는다)
+    if (!(wear && wear.hat)) {
     drawShape("sphere", makeMat(headM, 0, 0.20, -0.01, 0, 0, 0, 0.41, 0.28, 0.41), [0.98, 0.48, 0.12], ZERO3, 0.75);
     drawShape("ringThick", makeMat(headM, 0, 0.14, 0, 0, 0, 0, 0.42, 0.35, 0.42), [0.92, 0.38, 0.08], ZERO3, 0.6);
     drawShape("rbox", makeMat(headM, 0, 0.42, 0.02, 0, 0, 0, 0.08, 0.1, 0.5), [1, 0.62, 0.22], ZERO3, 0.7);
@@ -3108,6 +3276,7 @@ function drawHero(heroType, x, y, z, rotY, walkPhase, scale = 1) {
     for (const side of [-1, 1]) {
       drawShape("ringThick", makeMat(headM, side * 0.14, 0.27, 0.37, Math.PI / 2, 0, 0, 0.12, 0.12, 0.12), [0.94, 0.96, 1.0], ZERO3, 0.8);
       drawShape("sphere", makeMat(headM, side * 0.14, 0.27, 0.385, 0, 0, 0, 0.11, 0.11, 0.05), [0.36, 0.82, 0.98], [0.06, 0.18, 0.28], 0.95);
+    }
     }
   } else if (id === "rinwoo") {
     const hairCol = st.hair;
@@ -3135,6 +3304,7 @@ function drawHero(heroType, x, y, z, rotY, walkPhase, scale = 1) {
     drawShape("cone", makeMat(headM, -0.1, 0.33, 0.14, 0.35, 0, 0.3, 0.08, 0.13, 0.08), hc, ZERO3, 0.35);
     drawShape("cone", makeMat(headM, 0, 0.38, -0.12, -0.4, 0, 0, 0.09, 0.16, 0.09), hc, ZERO3, 0.35);
   }
+  if (wear) drawWear(headM, torsoBase, wear, t);
   lowDetail = prevLow;
 }
 
@@ -3147,7 +3317,7 @@ function drawMonster(mon, x, y, z, rotY, time, scale = 1, isShadow = false, deta
   const d = detail;
   const prevLow = lowDetail;
   lowDetail = d === 0;
-  if (!isShadow) drawBlobShadow(x, y, z, Math.max(mon.bs[0], mon.bs[2]) * scale * 1.05 + 0.15);
+  if (!isShadow && !mon.noShadow) drawBlobShadow(x, y, z, Math.max(mon.bs[0], mon.bs[2]) * scale * 1.05 + 0.15);
   const root = rootMat(x, y, z, rotY, scale);
 
   const dark = [0.12, 0.14, 0.20];
@@ -3416,6 +3586,8 @@ function drawMonster(mon, x, y, z, rotY, time, scale = 1, isShadow = false, deta
     if (d >= 1) drawShape("ring", makeMat(headM, 0, topY + 0.3, 0, 0, 0, 0, 0.36, 2.0, 0.36), [1, 0.9, 0.4], ZERO3, 0, 0.5, 4);
   }
 
+  if ((mon.orn || mon.shiny) && !isShadow) drawOrnament(mon, root, bodyM, time, d);
+
   // 전설 오라
   if (mon.aura && !isShadow) {
     const pr = 1.25 + Math.sin(time * 3) * 0.1;
@@ -3458,6 +3630,7 @@ function drawStarOrb(x, y, z, rotY, rotZ, scale = 1) {
 /* ---------- 배경 장식 ---------- */
 function drawProp(p, time) {
   const s = p.scale || 1;
+  if (ADV_PROP[p.kind]) { drawAdvProp(p, time, s); return; }
   if (p.kind === "healHouse") {
     const m = makeMat(IDENT, p.x, 0, p.z, 0, 0, 0, 1, 1, 1);
     drawBlobShadow(p.x, 0, p.z, 3.4, 0.25);
@@ -3604,6 +3777,8 @@ function biomeMid(id) {
 }
 
 function drawWorld(time) {
+  if (inZone()) { drawZone(time); return; }
+  drawHorizon();
   const Q = QUALITY[quality];
   // 바닥
   drawShape("cyl", makeMat(IDENT, 0, -0.5, 0, 0, 0, 0, WORLD_RADIUS + 60, 1.0, WORLD_RADIUS + 60), [0.4, 0.68, 0.42], ZERO3, 0);
@@ -3632,7 +3807,7 @@ function drawWorld(time) {
     drawShape("capsule", makeMat(IDENT, x, 1.2, z, 0, 0, 0, 0.12, 2.4, 0.12), [0.3, 0.34, 0.42], ZERO3, 0.6);
     drawShape("sphere", makeMat(IDENT, x, 2.55, z, 0, 0, 0, 0.28, 0.28, 0.28), [1, 0.92, 0.6], [0.6, 0.5, 0.25], 0.5);
     drawShape("cone", makeMat(IDENT, x, 2.72, z, 0, 0, 0, 0.36, 0.3, 0.36), [0.3, 0.34, 0.42], ZERO3, 0.6);
-    drawShape("sphere", makeMat(IDENT, x, 2.55, z, 0, 0, 0, 0.55, 0.55, 0.55), [1, 0.9, 0.55], ZERO3, 0, 0.18, 4);
+    drawShape("sphere", makeMat(IDENT, x, 2.55, z, 0, 0, 0, 0.55, 0.55, 0.55), [1, 0.9, 0.55], ZERO3, 0, 0.18 + dayPhase().night * 0.5, 4);
   }
 
   // 풀 무더기 (카메라 근처만)
@@ -3660,7 +3835,8 @@ function getStage(key, biomeId) {
   const rnd = seededRand(900 + key.length * 37 + key.charCodeAt(0) * 13);
   const kindsBy = {
     grass: ["tree", "tree", "flower"], fire: ["lavaRock", "rock"], electric: ["crystal", "rock"],
-    fairy: ["fairyShroom", "flower", "tree"], dino: ["rock", "tree"], water: ["reed", "rock"]
+    fairy: ["fairyShroom", "flower", "tree"], dino: ["rock", "tree"], water: ["reed", "rock"],
+    cave: ZONE_KINDS.cave, sea: ZONE_KINDS.sea, sky: ZONE_KINDS.sky
   };
   const kinds = kindsBy[biomeId] || kindsBy.grass;
   const props = [];
@@ -3849,214 +4025,10 @@ function josa(word, pair) {
   return hasBatchim ? pair[0] : pair[1];
 }
 
-function startBattle(fm) {
-  resetInput();
-  const mon = MONSTER_MAP[fm.speciesId];
-  const active = gameState.caught[gameState.activeId];
-  const lvl = active ? active.level : 1;
 
-  battle.phase = "idle";
-  battle.fieldMonster = fm;
-  battle.enemyId = fm.speciesId;
-  battle.enemyMaxHp = (mon.legendary ? 56 : 30) + Math.floor(lvl * 3.5);
-  battle.enemyHp = battle.enemyMaxHp;
-  battle.consecutiveFails = 0;
-  battle.playerLunge = 0;
-  battle.enemyLunge = 0;
-  battle.playerShake = 0;
-  battle.enemyShake = 0;
-  battle.enemyVisible = true;
-  battle.orbAnim = null;
-  battle.particles = [];
-  battle.rings = [];
-  battle.proj = null;
-  battle.camShake = 0;
-  battle.hitFlashE = 0;
-  battle.hitFlashP = 0;
-  gameState.battleCount = (gameState.battleCount || 0) + 1;
-  battle.quiz = !!mon.legendary || gameState.battleCount % 3 === 0;
-  battle.quizPassed = false;
 
-  gameState.screen = "battle";
-  document.getElementById("fieldHud").classList.add("hidden");
-  document.getElementById("battleUi").classList.remove("hidden");
-  document.getElementById("battleMsg").innerHTML = mon.hidden
-    ? `🔍 숨어 있던 히든 몬스터 <b>${mon.name}</b>${josa(mon.name, "을를")} 찾았다!`
-    : mon.legendary
-    ? `✨ 전설 몬스터 <b>${mon.name}</b>${josa(mon.name, "이가")} 나타났다!`
-    : `야생 <b>${mon.name}</b>${josa(mon.name, "이가")} 나타났다!`;
-  if (battle.quiz) {
-    document.getElementById("battleMsg").innerHTML += mon.legendary
-      ? `<br>🌟 전설 퀴즈 배틀! 어려운 문제 2개를 맞히면 잡을 수 있어요!`
-      : `<br>📚 퀴즈 배틀! 별구슬을 던지면 문제가 나와요!`;
-  }
-  refreshBattleUi();
-}
 
-function refreshBattleUi() {
-  const pData = gameState.caught[gameState.activeId];
-  const pMon = MONSTER_MAP[gameState.activeId];
-  const eMon = MONSTER_MAP[battle.enemyId];
 
-  document.getElementById("bPlayerName").textContent = `${TYPES[pMon.type].emoji} ${pMon.name}`;
-  document.getElementById("bPlayerLv").textContent = `Lv.${pData.level}`;
-  document.getElementById("bPlayerHpBar").style.width = `${Math.max(0, (pData.hp / pData.maxHp) * 100)}%`;
-  document.getElementById("bPlayerHpText").textContent = `체력 ${pData.hp} / ${pData.maxHp}`;
-
-  document.getElementById("bEnemyName").textContent = `${TYPES[eMon.type].emoji} ${eMon.name}`;
-  document.getElementById("bEnemyType").textContent = `${TYPES[eMon.type].name}속성`;
-  document.getElementById("bEnemyHpBar").style.width = `${Math.max(0, (battle.enemyHp / battle.enemyMaxHp) * 100)}%`;
-  document.getElementById("bEnemyHpText").textContent = `체력 ${battle.enemyHp} / ${battle.enemyMaxHp}`;
-
-  const moves = MOVES_BY_TYPE[pMon.type];
-  const busy = battle.phase !== "idle";
-  const enemyZero = battle.enemyHp <= 0;
-
-  moves.forEach((mv, idx) => {
-    const btn = document.getElementById(`moveBtn${idx}`);
-    const mult = getMultiplier(mv.type, eMon.type);
-    const isBest = mult > 1.2;
-    btn.innerHTML = `<span>${isBest ? "⭐ " : ""}${mv.emoji} ${mv.name}</span>`;
-    btn.classList.toggle("recommend", isBest);
-    btn.disabled = busy || enemyZero;
-  });
-
-  const orbBtn = document.getElementById("throwOrbBtn");
-  orbBtn.disabled = busy;
-  if (enemyZero) {
-    orbBtn.textContent = "⭐ 별구슬 던지기 (100%!)";
-    orbBtn.classList.add("pulse-orb");
-    document.getElementById("finishWinBtn").classList.remove("hidden");
-    document.getElementById("finishWinBtn").disabled = busy;
-  } else if (battle.enemyHp <= battle.enemyMaxHp * 0.5) {
-    orbBtn.textContent = "⭐ 별구슬 던지기 (90%↑)";
-    orbBtn.classList.add("pulse-orb");
-    document.getElementById("finishWinBtn").classList.add("hidden");
-  } else {
-    orbBtn.textContent = "⭐ 별구슬 던지기";
-    orbBtn.classList.remove("pulse-orb");
-    document.getElementById("finishWinBtn").classList.add("hidden");
-  }
-  if (battle.quiz && !battle.quizPassed) {
-    orbBtn.textContent = eMon.legendary ? "🌟 전설 퀴즈 2문제 풀고 잡기!" : "📚 퀴즈 풀고 잡기!";
-    orbBtn.classList.add("pulse-orb");
-  }
-  document.getElementById("fleeBtn").disabled = busy;
-}
-
-function useBattleMove(idx) {
-  if (battle.phase !== "idle" || battle.enemyHp <= 0) return;
-  battle.phase = "animating";
-  refreshBattleUi();
-
-  const pData = gameState.caught[gameState.activeId];
-  const pMon = MONSTER_MAP[gameState.activeId];
-  const eMon = MONSTER_MAP[battle.enemyId];
-  const mv = MOVES_BY_TYPE[pMon.type][idx];
-  const mult = getMultiplier(mv.type, eMon.type);
-  const stats = calcStats(pMon.id, pData.level);
-  const dmg = Math.max(6, Math.round((mv.power * 0.55 + stats.atk * 0.5) * mult));
-
-  sfx.attack(mv.type);
-  battle.playerLunge = 1.0;
-  const fxType = mv.type === "normal" ? pMon.type : mv.type;
-  if (mv.type !== "normal") battle.proj = { fx: -2.2, tx: 2.6, fz: 0.2, tz: -0.2, t: 0, dur: 0.36, type: fxType };
-  document.getElementById("battleMsg").innerHTML =
-    `${pMon.name}의 <b>${mv.name}!</b>` +
-    (mult > 1.2 ? `<span class="effect-tag">효과 최고!</span>` : "");
-
-  setTimeout(() => {
-    sfx.hit();
-    battle.enemyShake = 0.5;
-    battle.hitFlashE = 0.45;
-    spawnTypeHit(2.6, 1.0, -0.2, fxType);
-    battle.enemyHp = Math.max(0, battle.enemyHp - dmg);
-    refreshBattleUi();
-
-    if (battle.enemyHp <= 0) {
-      document.getElementById("battleMsg").innerHTML = `💫 ${eMon.name}${josa(eMon.name, "이가")} 어지러워해요! <b>별구슬은 100% 성공!</b>`;
-      battle.phase = "idle";
-      refreshBattleUi();
-      return;
-    }
-
-    setTimeout(() => enemyTurn(), 650);
-  }, 380);
-}
-
-function enemyTurn() {
-  const pData = gameState.caught[gameState.activeId];
-  const pMon = MONSTER_MAP[gameState.activeId];
-  const eMon = MONSTER_MAP[battle.enemyId];
-
-  // 아주 쉬움 난이도: 상대 공격이 약함
-  const enemyDmg = Math.max(2, Math.min(7, 3 + Math.floor(pData.level * 0.4) + (eMon.legendary ? 3 : 0)));
-  sfx.attack(eMon.type);
-  battle.enemyLunge = 1.0;
-  battle.proj = { fx: 2.2, tx: -2.6, fz: -0.2, tz: 0.2, t: 0, dur: 0.36, type: eMon.type };
-  document.getElementById("battleMsg").innerHTML = `${eMon.name}의 톡톡 공격!`;
-
-  setTimeout(() => {
-    sfx.hit();
-    battle.playerShake = 0.45;
-    battle.hitFlashP = 0.45;
-    spawnTypeHit(-2.6, 1.0, 0.2, eMon.type);
-    pData.hp = Math.max(0, pData.hp - enemyDmg);
-    refreshBattleUi();
-
-    if (pData.hp <= 0) {
-      battle.phase = "ended";
-      refreshBattleUi();
-      document.getElementById("battleMsg").innerHTML = `💤 ${pMon.name}${josa(pMon.name, "이가")} 지쳤어요! <b>쉬었다 다시 하자!</b>`;
-      setTimeout(() => {
-        healAllTeam();
-        gameState.player.x = 0;
-        gameState.player.z = 4;
-        endBattleToField(false, true);
-        showToast("💖 마을에서 푹 쉬어서 전부 회복됐어요!");
-      }, 1400);
-      return;
-    }
-
-    battle.phase = "idle";
-    refreshBattleUi();
-  }, 380);
-}
-
-function throwStarOrb() {
-  if (battle.phase !== "idle") return;
-  if (battle.quiz && !battle.quizPassed) {
-    sfx.tap();
-    const eMon0 = MONSTER_MAP[battle.enemyId];
-    QUIZ.openCatchQuiz(!!eMon0.legendary, passed => {
-      if (!passed) {
-        document.getElementById("battleMsg").innerHTML = "📚 준비되면 다시 별구슬을 눌러 퀴즈를 풀어요!";
-        return;
-      }
-      battle.quizPassed = true;
-      document.getElementById("battleMsg").innerHTML = "🎉 정답! 별구슬이 반짝반짝 빛나요!";
-      refreshBattleUi();
-      setTimeout(() => { if (gameState.screen === "battle" && battle.phase === "idle") throwStarOrb(); }, 600);
-    });
-    return;
-  }
-  battle.phase = "catching";
-  refreshBattleUi();
-  sfx.throwOrb();
-
-  const eMon = MONSTER_MAP[battle.enemyId];
-  document.getElementById("battleMsg").innerHTML = `⭐ 노란 별구슬을 던졌다!`;
-
-  // 성공률 계산: 체력 0이면 100%, 직전 실패 있으면 100%(연속 최대 1번 실패), 체력 50% 이하면 90% 이상
-  let chance = 0.65;
-  if (battle.enemyHp <= 0 || battle.consecutiveFails >= 1 || battle.quizPassed) {
-    chance = 1.0;
-  } else if (battle.enemyHp <= battle.enemyMaxHp * 0.5) {
-    chance = 0.90 + 0.10 * (1 - battle.enemyHp / (battle.enemyMaxHp * 0.5));
-  }
-  const willCatch = Math.random() < chance;
-  battle.orbAnim = { t: 0, stage: "fly", willCatch, wobblesDone: 0 };
-}
 
 function updateOrbAnim(dt) {
   const oa = battle.orbAnim;
@@ -4108,84 +4080,10 @@ function updateOrbAnim(dt) {
   }
 }
 
-function levelUpActiveMonster() {
-  const pData = gameState.caught[gameState.activeId];
-  if (!pData) return;
-  pData.level++;
-  const st = calcStats(pData.id, pData.level);
-  pData.maxHp = st.maxHp;
-  pData.hp = pData.maxHp;
-  sfx.levelUp();
-}
 
-function onCatchSuccess() {
-  battle.phase = "ended";
-  refreshBattleUi();
-  sfx.catchSuccess();
-  spawnParticles(2.6, 1.2, -0.2, [1, 0.92, 0.2], "star", 26, 1.2);
-  spawnParticles(2.6, 1.2, -0.2, [1, 0.6, 0.85], "orb", 14);
-  battle.rings.push({ x: 2.6, y: 0.3, z: -0.2, life: 0.7, max: 0.7, color: [1, 0.9, 0.3], maxR: 3.2 });
-  battle.rings.push({ x: 2.6, y: 1.2, z: -0.2, life: 0.5, max: 0.5, color: [1, 1, 1], maxR: 2.2 });
 
-  const eMon = MONSTER_MAP[battle.enemyId];
-  const isNew = !gameState.caught[eMon.id];
-  if (isNew) {
-    const st = calcStats(eMon.id, 1);
-    gameState.caught[eMon.id] = { id: eMon.id, level: 1, hp: st.maxHp, maxHp: st.maxHp };
-  }
-  levelUpActiveMonster();
-  saveGame();
 
-  document.getElementById("battleMsg").innerHTML = isNew
-    ? `🎉 <b>${eMon.name}</b>${josa(eMon.name, "을를")} 잡았다! 도감 등록 & 레벨 업!`
-    : `🎉 <b>${eMon.name}</b>${josa(eMon.name, "을를")} 또 잡았다! 내 팀 레벨 업!`;
 
-  setTimeout(() => {
-    endBattleToField(true, false);
-    checkAndSpawnLegendaries(false);
-    checkEnding();
-  }, 1500);
-}
-
-function finishZeroHpWin() {
-  if (battle.phase !== "idle" || battle.enemyHp > 0) return;
-  battle.phase = "ended";
-  refreshBattleUi();
-  levelUpActiveMonster();
-  saveGame();
-  document.getElementById("battleMsg").innerHTML = `🏆 이겼다! 내 몬스터 레벨 업!`;
-  setTimeout(() => endBattleToField(true, false), 1100);
-}
-
-function fleeBattle() {
-  if (battle.phase !== "idle") return;
-  sfx.tap();
-  battle.phase = "ended";
-  refreshBattleUi();
-  endBattleToField(false, false);
-}
-
-function endBattleToField(removeMonster, isFaintReset) {
-  resetInput();
-  fieldEncounterCooldown = 2.6;
-  const fm = battle.fieldMonster;
-  if (fm) {
-    if (removeMonster) {
-      const idx = fieldMonsters.indexOf(fm);
-      if (idx !== -1) fieldMonsters.splice(idx, 1);
-      if (!MONSTER_MAP[fm.speciesId].legendary) {
-        respawnQueue.push({ speciesId: fm.speciesId, timer: 2.5 });
-      }
-    } else if (!isFaintReset) {
-      fm.cooldown = 6.5;
-    }
-  }
-  battle.orbAnim = null;
-  gameState.screen = "field";
-  document.getElementById("battleUi").classList.add("hidden");
-  document.getElementById("fieldHud").classList.remove("hidden");
-  updateFieldHud();
-}
 
 function healAllTeam() {
   for (const k in gameState.caught) {
@@ -4219,18 +4117,19 @@ function updateFieldHud() {
   const mon = MONSTER_MAP[gameState.activeId];
   if (active && mon) {
     document.getElementById("hudActiveEmoji").textContent = TYPES[mon.type].emoji;
-    document.getElementById("hudActiveName").textContent = mon.name;
+    document.getElementById("hudActiveName").textContent = caughtForm(active).name;
     document.getElementById("hudActiveLv").textContent = `Lv.${active.level}`;
     document.getElementById("hudActiveHpBar").style.width = `${Math.max(0, (active.hp / active.maxHp) * 100)}%`;
   }
   const b = getBiomeAt(gameState.player.x, gameState.player.z);
   document.getElementById("hudZoneName").textContent = b.name;
   document.getElementById("hudDexCount").textContent = `📖 ${getTotalCaughtCount()}/${MONSTERS.length}`;
-  document.getElementById("villageHealBtn").classList.toggle("hidden", b.id !== "village");
+  updateWallet();
 }
 
 function hasOpenModal() {
-  return !document.getElementById("dexModal").classList.contains("hidden") ||
+  return !document.getElementById("advModal").classList.contains("hidden") ||
+    !document.getElementById("dexModal").classList.contains("hidden") ||
     !document.getElementById("teamModal").classList.contains("hidden") ||
     !document.getElementById("confirmModal").classList.contains("hidden") ||
     !document.getElementById("endingModal").classList.contains("hidden");
@@ -4241,74 +4140,11 @@ function closeModals() {
   document.getElementById("dexModal").classList.add("hidden");
   document.getElementById("teamModal").classList.add("hidden");
   document.getElementById("confirmModal").classList.add("hidden");
+  QUIZ.stopSpeak();
   resetInput();
 }
 
-function openDexModal() {
-  sfx.tap();
-  resetInput();
-  const grid = document.getElementById("dexGrid");
-  grid.innerHTML = "";
-  document.getElementById("dexModalTitle").textContent = `📖 몬스터 도감 (${getTotalCaughtCount()} / ${MONSTERS.length})`;
-  document.getElementById("dexDetailBar").textContent = "잡은 몬스터 카드를 누르면 한 줄 소개를 볼 수 있어요!";
 
-  for (const m of MONSTERS) {
-    const caught = !!gameState.caught[m.id];
-    const t = TYPES[m.type];
-    const card = document.createElement("div");
-    const out = isSpeciesOut(m.id);
-    const wv = waveOf(m.id);
-    card.className = `dex-card ${caught ? "caught" : "unknown"} ${m.legendary ? "legendary" : ""} ${m.hidden ? "hiddenmon" : ""}`;
-    card.innerHTML = `
-      <div class="dex-avatar" style="background:${t.hex}">${caught ? t.emoji : "?"}</div>
-      <div class="dex-title">${caught ? `${m.id}. ${m.name}` : `${m.id}. ???`}</div>
-      <div class="dex-sub">${caught ? `${t.name}속성${m.legendary ? " ★전설" : ""}${m.hidden ? " ✨히든" : ""}` : (m.hidden ? "✨ 숨은 몬스터" : m.legendary ? "전설의 실루엣" : !out ? `모험 ${NEW_WAVES[wv].min}분이 되면 나와요` : `${t.name} 구역에 살아요`)}</div>
-    `;
-    card.onclick = () => {
-      sfx.tap();
-      document.getElementById("dexDetailBar").textContent = caught
-        ? `${t.emoji} [${m.name}] ${m.desc}`
-        : m.hidden ? `🔍 힌트: ${m.hint}`
-        : !out ? `모험을 ${NEW_WAVES[wv].min}분 하면 새 친구로 나타나요! (지금 ${Math.floor(gameState.playTime / 60)}분)`
-        : `아직 못 잡았어요! ${m.legendary ? "일반 몬스터 10/20/30마리를 모으면 나타나요!" : `${t.name} 구역을 돌아다녀 봐요!`}`;
-    };
-    grid.appendChild(card);
-  }
-  document.getElementById("dexModal").classList.remove("hidden");
-}
-
-function openTeamModal() {
-  sfx.tap();
-  resetInput();
-  const grid = document.getElementById("teamGrid");
-  grid.innerHTML = "";
-  const ids = Object.keys(gameState.caught).map(Number).sort((a, b) => a - b);
-  for (const id of ids) {
-    const c = gameState.caught[id];
-    const m = MONSTER_MAP[id];
-    const t = TYPES[m.type];
-    const isAct = id === gameState.activeId;
-    const card = document.createElement("div");
-    card.className = `dex-card caught ${m.legendary ? "legendary" : ""} ${isAct ? "active-team" : ""}`;
-    card.innerHTML = `
-      <div class="dex-avatar" style="background:${t.hex}">${t.emoji}</div>
-      <div class="dex-title">${m.name}</div>
-      <div class="dex-sub">Lv.${c.level} | 체력 ${c.hp}/${c.maxHp}</div>
-      <div style="font-size:13px;font-weight:900;color:${isAct ? "#06d6a0" : "#277da1"};">
-        ${isAct ? "⭐ 지금 싸우는 중!" : "눌러서 교대하기"}
-      </div>
-    `;
-    card.onclick = () => {
-      sfx.tap();
-      gameState.activeId = id;
-      saveGame();
-      updateFieldHud();
-      openTeamModal();
-    };
-    grid.appendChild(card);
-  }
-  document.getElementById("teamModal").classList.remove("hidden");
-}
 
 let resetConfirmStep = 0;
 function askResetConfirm(step) {
@@ -4341,7 +4177,7 @@ function confirmResetStep() {
 
 function toggleMute() {
   gameState.muted = !gameState.muted;
-  document.getElementById("muteBtn").textContent = gameState.muted ? "🔇" : "🔊";
+  if (gameState.muted) QUIZ.stopSpeak();
   saveGame();
   if (!gameState.muted) ensureAudio();
   if (!gameState.muted) sfx.tap();
@@ -4394,50 +4230,9 @@ function closeEnding() {
 /* =========================================================
    10. 시작 화면 & 미니맵
    ========================================================= */
-function selectHero(hero) {
-  sfx.tap();
-  gameState.hero = hero;
-  gameState.titleStep = "starter";
-  document.getElementById("startPrompt").textContent = "첫 번째 몬스터 친구를 골라요!";
-  document.getElementById("heroPickRow").classList.add("hidden");
-  document.getElementById("starterPickRow").classList.remove("hidden");
-}
 
-function selectStarter(id) {
-  sfx.catchSuccess();
-  const st = calcStats(id, 1);
-  gameState.caught = {};
-  gameState.caught[id] = { id, level: 1, hp: st.maxHp, maxHp: st.maxHp };
-  gameState.activeId = id;
-  gameState.player = { x: 0, z: 4, rotY: 0, walkPhase: 0 };
-  gameState.legendaryUnlocked = { 31: false, 32: false, 33: false };
-  gameState.tutorialDone = false;
-  gameState.endingShown = false;
-  gameState.finalEndingShown = false;
-  gameState.playTime = 0;
-  gameState.wavesUnlocked = {};
-  gameState.battleCount = 0;
-  saveGame();
-  enterField();
-}
 
-function continueSavedGame() {
-  sfx.tap();
-  gameState.player = { x: 0, z: 4, rotY: 0, walkPhase: 0 };
-  enterField();
-}
 
-function enterField() {
-  buildWorldProps();
-  initFieldMonsters();
-  gameState.screen = "field";
-  document.getElementById("startScreen").classList.add("hidden");
-  document.getElementById("fieldHud").classList.remove("hidden");
-  document.getElementById("musicBtn").textContent = gameState.musicOff ? "🎵 끔" : "🎵 켬";
-  document.getElementById("muteBtn").textContent = gameState.muted ? "🔇" : "🔊";
-  document.getElementById("fingerGuide").classList.toggle("hidden", gameState.tutorialDone);
-  updateFieldHud();
-}
 
 const miniCanvas = document.getElementById("minimapCanvas");
 const miniCtx = miniCanvas.getContext("2d");
@@ -4446,6 +4241,13 @@ function drawMinimap() {
   const cx = w / 2, cy = h / 2, r = w / 2 - 2;
   miniCtx.clearRect(0, 0, w, h);
 
+  const zoneNow = inZone();
+  if (zoneNow) {
+    miniCtx.beginPath();
+    miniCtx.arc(cx, cy, r, 0, Math.PI * 2);
+    miniCtx.fillStyle = zoneNow.mapHex;
+    miniCtx.fill();
+  } else {
   // 구역 부채꼴
   for (const b of BIOMES) {
     miniCtx.beginPath();
@@ -4465,9 +4267,10 @@ function drawMinimap() {
   miniCtx.textAlign = "center";
   miniCtx.textBaseline = "middle";
   miniCtx.fillText("💖", cx, cy);
+  }
 
   // 야생 몬스터 점 & 전설 ★
-  const scale = r / WORLD_RADIUS;
+  const scale = r / zoneR();
   for (const fm of fieldMonsters) {
     const mx = cx + fm.x * scale;
     const my = cy + fm.z * scale;
@@ -4484,6 +4287,8 @@ function drawMinimap() {
       miniCtx.fill();
     }
   }
+
+  mapMarks(cx, cy, scale);
 
   // 플레이어 위치 & 방향
   const px = cx + gameState.player.x * scale;
@@ -4564,11 +4369,13 @@ function updateField(dt, time) {
 
   // 맵 밖으로 나가는 것 원천 차단
   const pr = Math.hypot(gameState.player.x, gameState.player.z);
-  if (pr > WORLD_RADIUS - 1.5) {
-    const k = (WORLD_RADIUS - 1.5) / pr;
+  if (pr > zoneR() - 1.5) {
+    const k = (zoneR() - 1.5) / pr;
     gameState.player.x *= k;
     gameState.player.z *= k;
   }
+
+  updateAdvField(dt, mag > 0.12);
 
   // 구역 변경 시 HUD 갱신
   const curBiome = getBiomeAt(gameState.player.x, gameState.player.z);
@@ -4600,10 +4407,15 @@ function updateField(dt, time) {
     if (Math.hypot(fm.x - fm.homeX, fm.z - fm.homeZ) > (m.hidden ? 2.5 : 9)) {
       fm.dirAngle = Math.atan2(fm.homeZ - fm.z, fm.homeX - fm.x);
     }
-    if (Math.hypot(fm.x, fm.z) < VILLAGE_RADIUS + 2) {
+    if (!inZone() && Math.hypot(fm.x, fm.z) < VILLAGE_RADIUS + 2) {
       const a = Math.atan2(fm.z, fm.x);
       fm.x = Math.cos(a) * (VILLAGE_RADIUS + 2.2);
       fm.z = Math.sin(a) * (VILLAGE_RADIUS + 2.2);
+    }
+
+    if (inZone()) {
+      const zr = Math.hypot(fm.x, fm.z), lim = zoneR() - 3;
+      if (zr > lim) { fm.x *= lim / zr; fm.z *= lim / zr; }
     }
 
     // solid 장식물 밖으로 밀어내기
@@ -4715,25 +4527,25 @@ function renderScene(time) {
 
   let camPos;
   let fogNear, fogFar;
-  skyTop = [0.24, 0.55, 0.95];
+  const env = currentEnv();
+  fogColor = env.fog;
+  skyTop = env.top;
   if (gameState.screen === "title") {
-    fogColor = [0.7, 0.86, 0.98];
     const isHeroStep = gameState.titleStep === "hero";
     camPos = isHeroStep
       ? [0, 3.1 + (camZoom - 1) * 1.2, 11.8 * camZoom]
       : [0, 2.7 + (camZoom - 1) * 1.1, 9.2 * camZoom];
     M4.lookAt(viewMat, camPos, [0, 1.1, 0], [0, 1, 0]);
     fogNear = 30 * camZoom; fogFar = 75 * camZoom;
+  } else if (SCENES.includes(gameState.screen)) {
+    camPos = drawSceneCam(aspect);
+    fogNear = 24; fogFar = 60;
   } else if (gameState.screen === "field") {
-    fogColor = [0.72, 0.88, 0.98];
     const px = gameState.player.x, pz = gameState.player.z;
     camPos = [px, 11.5, pz + 14.5];
     M4.lookAt(viewMat, camPos, [px, 1.0, pz - 1.5], [0, 1, 0]);
-    fogNear = 38; fogFar = 92;
+    fogNear = 38; fogFar = inZone() ? 74 : 110;
   } else {
-    const eMon = MONSTER_MAP[battle.enemyId];
-    const b = BIOMES.find(v => v.id === eMon.type) || BIOMES[0];
-    fogColor = [b.ground[0] * 0.3 + 0.55, b.ground[1] * 0.3 + 0.6, b.ground[2] * 0.3 + 0.66];
     const sh = battle.camShake > 0 ? battle.camShake * 0.5 : 0;
     camPos = [Math.sin(time * 61) * sh, 3.2 + (camZoom - 1) * 1.3 + Math.cos(time * 53) * sh * 0.6, 9.8 * camZoom];
     M4.lookAt(viewMat, camPos, [camPos[0] * 0.5, 1.0, 0], [0, 1, 0]);
@@ -4743,15 +4555,7 @@ function renderScene(time) {
   gl.clearColor(fogColor[0], fogColor[1], fogColor[2], 1);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   M4.multiply(vpMat, projMat, viewMat);
-
-  gl.uniform3fv(uLoc.uLightDir, [0.45, 0.85, 0.35]);
-  gl.uniform3fv(uLoc.uCamPos, camPos);
-  gl.uniform3fv(uLoc.uFogColor, fogColor);
-  gl.uniform3fv(uLoc.uSkyTop, skyTop);
-  gl.uniform1f(uLoc.uFogNear, fogNear);
-  gl.uniform1f(uLoc.uFogFar, fogFar);
-  gl.uniform1f(uLoc.uTime, time);
-  uCache.shine = -1; uCache.alpha = -1; uCache.mode = -1;
+  sceneUniforms(camPos, env, fogNear, fogFar, time);
 
   drawSky(camPos);
 
@@ -4780,14 +4584,18 @@ function renderScene(time) {
       for (const st of starters) {
         drawShape("cyl", makeMat(IDENT, st.x, 0.0, 0, 0, 0, 0, 1.3, 0.2, 1.3), st.pad, ZERO3, 0.5);
         drawShape("ringThick", makeMat(IDENT, st.x, 0.1, 0, 0, 0, 0, 1.3, 0.6, 1.3), lighten(st.pad, 0.45), ZERO3, 0.6);
-        drawMonster(MONSTER_MAP[st.id], st.x, 0.12, 0, time * 1.2, time, 1.15);
+        drawMonster(MONSTER_MAP[st.id], st.x, 0.12, 0, Math.sin(time * 1.1 + st.x) * 0.5, time, 1.15);
       }
     }
+  } else if (SCENES.includes(gameState.screen)) {
+    drawScene(time);
   } else if (gameState.screen === "field") {
     const px = gameState.player.x, pz = gameState.player.z;
-    drawClouds(px, pz - 20, time, fogNear, fogFar);
+    if (!inZone() || gameState.zone === "sky") drawClouds(px, pz - 20, time, fogNear, fogFar);
     drawWorld(time);
-    drawHero(gameState.hero, px, 0, pz, gameState.player.rotY, gameState.player.walkPhase, 1.0);
+    drawAdvField(time);
+    drawFollower(time);
+    drawHero(gameState.hero, px, 0, pz, gameState.player.rotY, gameState.player.walkPhase, 1.0, adv().wear);
     for (const fm of fieldMonsters) {
       const dist = Math.hypot(fm.x - px, fm.z - pz);
       if (dist > 54) continue;
@@ -4805,15 +4613,20 @@ function renderScene(time) {
         }
       }
       const detail = dist < Q.nearDist ? 2 : (dist < Q.nearDist * 1.8 ? 1 : 0);
-      drawMonster(m, fm.x, 0, fm.z, fm.rotY, time, m.legendary ? 1.35 : 0.95, false, detail);
+      drawMonster(formOf(fm.speciesId, fm.st, fm.sh), fm.x, 0, fm.z, fm.rotY, time, m.legendary ? 1.35 : 0.95, false, detail);
     }
   } else {
     // 배틀 3D 무대
-    const eMon = MONSTER_MAP[battle.enemyId];
-    const pMon = MONSTER_MAP[gameState.activeId];
+    const eMon = battle.enemyForm;
+    const pMon = caughtForm(activeMon());
+    const zn = inZone();
     const b = BIOMES.find(v => v.id === eMon.type) || BIOMES[0];
-    drawClouds(0, -20, time, fogNear, fogFar);
-    drawStage("battle_" + b.id, b.id, b.ground, time, 5.2);
+    if (battle.gym) drawGymStage(time);
+    else if (zn) drawStage("zone_" + zn.id, zn.id, zn.ground, time, 5.2);
+    else {
+      drawClouds(0, -20, time, fogNear, fogFar);
+      drawStage("battle_" + b.id, b.id, b.ground, time, 5.2);
+    }
     for (const [px, pz, c] of [[-2.6, 0.2, [0.86, 0.93, 1.0]], [2.6, -0.2, [1.0, 0.87, 0.9]]]) {
       drawShape("cyl", makeMat(IDENT, px, 0.0, pz, 0, 0, 0, 1.8, 0.14, 1.8), c, ZERO3, 0.5);
       drawShape("ringThick", makeMat(IDENT, px, 0.07, pz, 0, 0, 0, 1.8, 0.5, 1.8), lighten(c, 0.5), ZERO3, 0.7);
@@ -4904,7 +4717,9 @@ function loop(now) {
     if (gameState.screen === "field") checkNewWaves();
     if (gameState.playTime - lastPlaySave > 20) { lastPlaySave = gameState.playTime; saveGame(); }
   }
+  processThumbs();
   if (gameState.screen === "field") updateField(dt, time);
+  else if (SCENES.includes(gameState.screen)) updateScene(dt);
   else if (gameState.screen === "battle") updateBattle(dt);
   renderScene(time);
   try { updateMusic(time); } catch (e) {}
@@ -4912,14 +4727,25 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 
+</script>
+<script src="adventure.js?v=2"></script>
+<script src="adventure-play.js?v=2"></script>
+<script src="adventure-draw.js?v=2"></script>
+<script>
+"use strict";
 // 초기화
 initWebGL();
-if (loadGame()) {
-  document.getElementById("heroPickRow").classList.add("hidden");
-  document.getElementById("continueRow").classList.remove("hidden");
-  document.getElementById("startPrompt").textContent = "이어서 모험하거나 새로 시작해요!";
-}
+migrateOldSave();
+refreshHeroCards();
 requestAnimationFrame(loop);
 </script>
+<!-- 슈연린팜 놀이터 메인으로 가기 (처음 화면에서만 보여요) -->
+<style>
+.pg-home{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:40;display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.94);color:#3a3f5c;font:800 17px/1 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-decoration:none;box-shadow:0 3px 0 rgba(0,0,0,.15),0 4px 12px rgba(0,0,0,.12);-webkit-tap-highlight-color:transparent}
+.pg-home:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.15)}
+body:has(#startScreen.hidden) .pg-home{display:none}
+@media (max-width:820px){#startScreen .title-banner{margin-top:max(48px,calc(env(safe-area-inset-top) + 40px))}}
+</style>
+<a class="pg-home" href="https://thector0-art.github.io/playground/" aria-label="놀이터 메인 화면으로">🏠 메인</a>
 </body>
 </html>
