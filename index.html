@@ -2637,9 +2637,12 @@ function bankQuiz(subj, lv) {
   return { q: b.q, pic: b.pic || '', ans: b.a, ch: shuffle([b.a, ...b.w]), en: b.en && b.en.replace(/\.\.\./g, ' blank ') };
 }
 const MATH = { k6: quizK6, k7: quizK7, k8: quizK8, g2: quizG2, g6: quizG6, m1: quizM1 };
-function makeQuiz(lv) {
-  const subj = SUBJ[quizTurn++ % 3];
-  const q = subj === 'math' ? MATH[lv]() : bankQuiz(subj, lv);
+const quizKey = q => [q.q, q.pic || '', q.ans].join('|');
+// prev: 방금 틀린 문제. 같은 과목, 같은 난이도의 다른 문제를 낸다
+function makeQuiz(lv, prev) {
+  const subj = prev ? prev.subj : SUBJ[quizTurn++ % 3]; let q, n = 0;
+  do q = subj === 'math' ? MATH[lv]() : bankQuiz(subj, lv);
+  while (prev && quizKey(q) === quizKey(prev) && ++n < 30);
   q.subj = subj; q.lv = lv; q.ans = String(q.ans); q.ch = q.ch.map(String); q.pic = q.pic || '';
   return q;
 }
@@ -2714,6 +2717,13 @@ function speakQuiz(q, withChoices) {
   }
   speakList(items, () => quizState.q === q && !q.done);
 }
+// 틀렸을 때: 정답을 알려 주고 다른 문제가 나온다고 말한다
+function speakMiss(q) {
+  const a = ko(q.ans).trim(), items = [['아깝다!', 'ko-KR', 0.9]];
+  if (/[0-9A-Za-z가-힣]/.test(a)) items.push(['정답은', 'ko-KR', 0.9], isLatin(a) ? [a, 'en-US', 0.8] : [a, 'ko-KR', 0.9]);
+  items.push(['다른 문제를 풀어 봐요!', 'ko-KR', 0.9]);
+  speakList(items, () => quizState.q === q);
+}
 const stopSpeak = () => { if (canSpeak) { speakGen++; clearTimeout(speakTimer); speechSynthesis.cancel(); } };
 
 // ---- 잡기 퀴즈 화면 ----
@@ -2735,15 +2745,15 @@ function openCatchQuiz(legendary, onDone) {
   quizMusicDown(true);
   showQuizQuestion();
 }
-function showQuizQuestion() {
-  const q = makeQuiz(quizState.lv);
+function showQuizQuestion(prev) {   // prev: 틀려서 다른 문제로 바꿀 때 방금 문제
+  const q = makeQuiz(quizState.lv, prev);
   q.tries = 0; q.done = false; quizState.q = q;
   const leg = quizState.need > 1;
   document.getElementById('quizHead').textContent = `${leg ? '🌟 전설 퀴즈' : '📚 잡기 퀴즈'} · ${SUBJ_NAME[q.subj]} · ${LV_NAME[q.lv]}`;
   document.getElementById('quizStep').textContent = leg ? `${quizState.solved + 1} / ${quizState.need} 번째 문제` : '맞히면 꼭 잡고 💎 진화석도 많이 받아요!';
   document.getElementById('quizQ').innerHTML = q.q;
   document.getElementById('quizPic').textContent = q.pic;
-  document.getElementById('quizMsg').textContent = '';
+  document.getElementById('quizMsg').textContent = prev ? '다른 문제예요. 맞히면 잡을 수 있어요! 💪' : '';
   const box = document.getElementById('quizCh'); box.innerHTML = '';
   box.style.gridTemplateColumns = q.ch.length === 3 ? '1fr 1fr 1fr' : '1fr 1fr';
   q.ch.forEach((c, k) => {
@@ -2766,8 +2776,12 @@ function answerCatchQuiz(btn, val) {
     document.getElementById('quizMsg').textContent = last ? pickOne(['정답! 🎉 별구슬이 반짝반짝!', '딩동댕! 최고예요! 👍', '맞았어요! 🌟']) : '정답! 🎉 한 문제 더!';
     setTimeout(() => { if (quizState.q !== q) return; if (last) finishCatchQuiz(true); else showQuizQuestion(); }, 1000);
   } else {
-    q.tries++; quizState.miss++; btn.classList.add('no'); sfx.catchFail();
-    document.getElementById('quizMsg').textContent = pickOne(['다시 생각해 봐요! 🤔', '아깝다! 한 번 더! 💪', '천천히 다시 풀어 봐요 🙂']);
+    // 틀리면 정답을 보여 준 뒤, 같은 난이도의 다른 문제로 바꾼다 (맞혀야 넘어감)
+    q.tries++; q.done = true; quizState.miss++; btn.classList.add('no'); sfx.catchFail(); stopSpeak();
+    const k = q.ch.indexOf(q.ans); if (k >= 0) document.getElementById('quizCh').children[k].classList.add('yes');
+    document.getElementById('quizMsg').textContent = '아깝다! 초록색이 정답이에요. 다른 문제가 나와요!';
+    if (readsAloud()) speakMiss(q);
+    setTimeout(() => { if (quizState.q === q) showQuizQuestion(q); }, readsAloud() ? 4200 : 2600);
   }
 }
 function finishCatchQuiz(passed) {
