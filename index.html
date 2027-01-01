@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<script src="https://thector0-art.github.io/playground/play/play.js" data-game="monster"></script><!-- 놀이 기록 (놀이터 play 폴더) -->
+<script src="https://thector0-art.github.io/playground/voice/voice.js" data-game="quiz quiz6"></script><!-- 캐릭터 목소리 (놀이터 voice 폴더). 없으면 기기 음성 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>지우와 연우의 몬스터 대모험</title>
 <style>
@@ -2770,14 +2772,14 @@ function answerCatchQuiz(btn, val) {
   const q = quizState.q;
   if (!q || q.done || btn.classList.contains('no')) return;
   if (val === q.ans) {
-    q.done = true; btn.classList.add('yes'); stopSpeak(); quizRightSound();
+    window.PGPlay?.quiz(true, q.subj); q.done = true; btn.classList.add('yes'); stopSpeak(); quizRightSound();
     quizState.solved++;
     const last = quizState.solved >= quizState.need;
     document.getElementById('quizMsg').textContent = last ? pickOne(['정답! 🎉 별구슬이 반짝반짝!', '딩동댕! 최고예요! 👍', '맞았어요! 🌟']) : '정답! 🎉 한 문제 더!';
     setTimeout(() => { if (quizState.q !== q) return; if (last) finishCatchQuiz(true); else showQuizQuestion(); }, 1000);
   } else {
     // 틀리면 정답을 보여 준 뒤, 같은 난이도의 다른 문제로 바꾼다 (맞혀야 넘어감)
-    q.tries++; q.done = true; quizState.miss++; btn.classList.add('no'); sfx.catchFail(); stopSpeak();
+    window.PGPlay?.quiz(false, q.subj); q.tries++; q.done = true; quizState.miss++; btn.classList.add('no'); sfx.catchFail(); stopSpeak();
     const k = q.ch.indexOf(q.ans); if (k >= 0) document.getElementById('quizCh').children[k].classList.add('yes');
     document.getElementById('quizMsg').textContent = '아깝다! 초록색이 정답이에요. 다른 문제가 나와요!';
     if (readsAloud()) speakMiss(q);

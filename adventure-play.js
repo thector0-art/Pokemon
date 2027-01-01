@@ -335,6 +335,7 @@ function winGym(g) {
   saveGame();
   sfx.fanfare();
   startConfetti();
+  window.PGPlay?.mark(g.champ ? '챔피언 대결 이김' : '체육관 이김');
   const what = g.champ ? (first ? "새 챔피언이 되었어요!" : "챔피언 자리를 지켰어요!") : first ? `${GYMS[g.type].badge}를 받았어요!` : "또 이겼어요!";
   openAdv(`${g.champ ? "👑" : "🏅"} ${what}`, `<p class="adv-talk">“${first ? "정말 대단해! 내가 졌어!" : "역시 강하구나!"}”</p><p class="adv-big">🍬 +${coins}　💎 +${stones}</p>${opened ? `<p class="adv-p">🗺️ 새 탐험 장소 <b>${opened.name}</b>${josa(opened.name, "이가")} 열렸어요! 지도에서 🌀를 찾아가요.</p>` : ""}`, [["야호!", "gold", () => { closeAdv(); stopConfetti(); }]]);
   say(what + (opened ? " 새 탐험 장소가 열렸어요!" : ""));
