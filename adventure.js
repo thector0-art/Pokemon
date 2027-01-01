@@ -290,6 +290,7 @@ function titleBack() {
   refreshHeroCards();
 }
 function selectHero(hero) {
+  window.PGPlay?.who(hero);
   sfx.tap();
   if (loadGame(hero)) {
     $id("startPrompt").textContent = `${HEROES[hero].name}의 모험을 이어서 할까요?`;
