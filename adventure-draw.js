@@ -405,8 +405,8 @@ function drawZone(t) {
 }
 
 /* ---------- 체육관 배틀 무대 ---------- */
-function drawGymStage(t) {
-  const g = battle.gym, c = g.champ ? [0.56, 0.42, 0.92] : TYPES[g.type].color;
+function drawGymStage(t, g = battle.gym) {
+  const c = g.champ ? [0.56, 0.42, 0.92] : TYPES[g.type].color;
   D("cyl", IDENT, 0, -0.5, 0, 60, 1, 60, mix3(c, [0.24, 0.22, 0.34], 0.55), { s: 0.2 });
   softDisc(0, 0.02, -1, 9.5, 6.5, lighten(c, 0.72), 1, 0, 0.96);
   D("ring", IDENT, 0, 0.04, -1, 9.2, 1, 6.2, c, { s: 0.6 }); D("rbox", IDENT, 0, 0.03, -1, 0.14, 0.04, 12, c); D("ring", IDENT, 0, 0.05, -1, 1.6, 1.2, 1.6, c);
@@ -418,7 +418,9 @@ function drawGymStage(t) {
     D("sphereLo", IDENT, x, 1.75 + j, -10.7, 0.42, 0.42, 0.42, RAINBOW[i % 6]); D("sphereLo", IDENT, x, 2.35 + j, -10.7, 0.34, 0.34, 0.34, i % 3 ? SKIN : lighten(RAINBOW[(i + 2) % 6], 0.3));
     for (const s of [-1, 1]) D("sphereLo", IDENT, x + s * 0.12, 2.4 + j, -10.38, 0.05, 0.06, 0.04, [0.1, 0.1, 0.14]);
   }
-  drawPerson(g.look, 4.9, 0, -3.4, -0.6, t, 1.15, 3);
+  // 태블릿 연결 배틀에서는 관장 대신 상대(또는 한 팀인 친구)가 서 있다
+  if (g.foe) { if (g.boss) drawHero(g.foe.hero, -6.2, 0, -3.4, 0.7, 0, 1.05, g.foe.wear); else drawHero(g.foe.hero, 4.9, 0, -2.6, -0.7, 0, 1.1, g.foe.wear); }
+  else drawPerson(g.look, 4.9, 0, -3.4, -0.6, t, 1.15, 3);
   drawHero(gameState.hero, -4.9, 0, -2.6, 0.7, 0, 1.1, adv().wear);
 }
 

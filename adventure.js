@@ -500,6 +500,7 @@ function fillMonGrid(grid, list, onPick, sub) {
 /* ---------- 내 팀 ---------- */
 const canEvolve = c => (c.st || 0) < maxStage(c.id) && c.level >= evoLv(c.id, c.st || 0) && adv().stones >= evoStone(c.id, c.st || 0);
 function openTeamModal() {
+  if (battle.link) { lkSwap(); return; }
   const inBattle = gameState.screen === "battle";
   if (inBattle && battle.phase !== "idle") return;
   sfx.tap();
