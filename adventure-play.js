@@ -160,7 +160,7 @@ function josaRo(w) { const b = (w.charCodeAt(w.length - 1) - 0xAC00) % 28; retur
 function resetBattle(extra) {
   Object.assign(battle, {
     phase: "idle", fieldMonster: null, consecutiveFails: 0, playerLunge: 0, enemyLunge: 0, playerShake: 0, enemyShake: 0, enemyVisible: true, orbAnim: null,
-    particles: [], rings: [], proj: null, camShake: 0, hitFlashE: 0, hitFlashP: 0, charge: 0, atkUp: false, shield: false, stun: false, endured: false, quiz: false, quizPassed: false, gym: null, token: (battle.token || 0) + 1
+    particles: [], rings: [], proj: null, camShake: 0, hitFlashE: 0, hitFlashP: 0, charge: 0, atkUp: false, shield: false, stun: false, endured: false, quiz: false, quizPassed: false, gym: null, link: null, token: (battle.token || 0) + 1
   }, extra);
 }
 // 배틀이 끝난 뒤에 예약된 동작이 다음 배틀에 끼어들지 않게 한다
@@ -228,6 +228,7 @@ function nextGymMon() {
   setEnemy(id, Math.min(maxStage(id), last ? g.st : Math.max(0, g.st - 1)), false, g.lv + (last ? 1 : 0), Math.round((28 + g.lv * 4.2) * (last ? 1.2 : 1)));
 }
 function refreshBattleUi() {
+  if (battle.link) { lkUi(); return; }
   const c = activeMon(), f = caughtForm(c), e = battle.enemyForm, g = battle.gym;
   $id("bPlayerName").textContent = `${TYPES[f.type].emoji} ${f.name}`;
   $id("bPlayerLv").textContent = `Lv.${c.level}`;
@@ -263,6 +264,7 @@ function refreshBattleUi() {
   $id("swapBtn").disabled = $id("fleeBtn").disabled = busy;
 }
 function useBattleMove(idx) {
+  if (battle.link) { lkMove(idx); return; }
   if (battle.phase !== "idle" || battle.enemyHp <= 0) return;
   const c = activeMon(), f = caughtForm(c), mv = movesOf(c)[idx];
   if (mv.sig && (c.level < SIG_LV || battle.charge < SIG_CHARGE)) return;
@@ -473,6 +475,7 @@ function finishZeroHpWin() {
   later(() => endBattleToField(true, false), 1100);
 }
 function fleeBattle() {
+  if (battle.link) { sfx.tap(); lkAskQuit(); return; }
   if (battle.phase !== "idle") return;
   sfx.tap();
   battle.phase = "ended";
